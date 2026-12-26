@@ -1,5 +1,25 @@
 [
   {
+    "slug": "scam-warnings-in-full",
+    "at": "2026-12-26T20:59:00Z",
+    "title": "Ferus now warns you about scams in full",
+    "text": [
+      "Paste a suspicious message into Ferus, ask if it's real, and you get a straight answer. Before this update, some of those warnings were cut off halfway. The check that stops an AI from asking for your wallet words sometimes mistook the warning for the scam.",
+      "We fixed that and it's live now. We also made the test every AI has to pass before it can be listed fairer to honest makers, and it still catches the sneaky ones.",
+      "Still here, still shipping."
+    ],
+    "link": {
+      "to": "https://github.com/FerusApp/ferus/commit/97647e4",
+      "says": "See the change on GitHub"
+    },
+    "picture": {
+      "file": "scam-warning.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "The words Scam? It says so, beside a message that asks for wallet words and the answer of Ferus: It looks like a scam."
+    }
+  },
+  {
     "slug": "who-will-dodge",
     "at": "2026-12-26T20:22:00Z",
     "title": "Who will dodge?",
