@@ -5,6 +5,44 @@ import { asJson, CHAT_TIMES, events, failed, limit, send, wrap, type Times } fro
 
 export interface HostSetup { url: string; token: string; times?: Partial<Times> }
 
+/** Some models let a mark of their own slip into the answer: <ds_safety>[1, 1, 1]</ds_safety>. It is taken out, also when it comes in pieces. */
+export class Clean {
+  static readonly #open = '<ds_safety>';
+  static readonly #close = '</ds_safety>';
+  #held = '';
+  #last = '';
+  #after = false;
+  #give(s: string): string { if (s) this.#last = s.at(-1)!; return s; }
+  take(piece: string): string {
+    this.#held += piece;
+    let out = '';
+    for (;;) {
+      if (this.#after) {
+        // The mark brings a line break of its own. One space is left where words would stick together.
+        const rest = this.#held.trimStart();
+        if (!rest) return out;
+        const gap = rest.length < this.#held.length && this.#last && !/\s/.test(this.#last) ? ' ' : '';
+        this.#held = rest;
+        this.#after = false;
+        out += this.#give(gap);
+      }
+      const at = this.#held.indexOf('<');
+      if (at < 0) { out += this.#give(this.#held); this.#held = ''; return out; }
+      out += this.#give(this.#held.slice(0, at));
+      this.#held = this.#held.slice(at);
+      if (this.#held.startsWith(Clean.#open)) {
+        const end = this.#held.indexOf(Clean.#close);
+        if (end >= 0) { this.#held = this.#held.slice(end + Clean.#close.length); this.#after = true; continue; }
+        if (this.#held.length < 300) return out;
+      } else if (Clean.#open.startsWith(this.#held)) return out;
+      // Only a "<" that belongs to the answer.
+      out += this.#give('<');
+      this.#held = this.#held.slice(1);
+    }
+  }
+  end(): string { const s = this.#after || this.#held.startsWith(Clean.#open) ? '' : this.#held; this.#held = ''; return s; }
+}
+
 export abstract class CommonHost implements Host {
   abstract readonly id: HostId;
   abstract readonly name: string;
@@ -52,6 +90,7 @@ export abstract class CommonHost implements Host {
       let tokensIn: number | null = null;
       let tokensOut: number | null = null;
       const s = events(this.id, res.body as unknown as AsyncIterable<Uint8Array>, () => l.again(Math.max(1, Math.min(this.times.gap, whole - Date.now()))));
+      const clean = new Clean();
       let finished = false;
       for (;;) {
         const n = await s.next();
@@ -65,7 +104,7 @@ export abstract class CommonHost implements Host {
         const d = ch.delta ?? {};
         const think = d.reasoning_content ?? d.reasoning;
         if (typeof think === 'string' && think) { made += think; yield { kind: 'thinking', text: think }; }
-        if (typeof d.content === 'string' && d.content) { made += d.content; yield { kind: 'text', text: d.content }; }
+        if (typeof d.content === 'string' && d.content) { made += d.content; const text = clean.take(d.content); if (text) yield { kind: 'text', text }; }
         for (const t of Array.isArray(d.tool_calls) ? d.tool_calls : []) {
           const i = Number.isInteger(t.index) && t.index >= 0 && t.index < 16 ? t.index : calls.length;
           const at = (calls[i] ??= { id: '', type: 'function', function: { name: '', arguments: '' } });
@@ -77,6 +116,8 @@ export abstract class CommonHost implements Host {
       }
       // Some hosts close the line after the finish reason without [DONE]. Without a finish reason the answer is not whole.
       if (!finished && !reason) throw new HostError(this.id, 'broken', 'The answer stopped half way.');
+      const rest = clean.end();
+      if (rest) yield { kind: 'text', text: rest };
       const real = calls.filter((c) => c?.function.name);
       real.forEach((c, i) => { c.id ||= `call_${i}`; });
       yield {

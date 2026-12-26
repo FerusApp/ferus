@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { StandIn, type Kind } from '../dev/stand-ins.ts';
 import { COMPANIES } from '../src/hosts/companies.ts';
+import { Clean } from '../src/hosts/common.ts';
 import { MODELS, modelById, PICTURES, SEARCHER, SPEAKER, LISTENER } from '../src/hosts/catalog.ts';
 import { NoHost, Purse, Router, type Answer, type AskEvent, type AskOptions } from '../src/hosts/router.ts';
 import type { HostId } from '../src/hosts/types.ts';
@@ -170,4 +171,17 @@ test('a person who stops an answer stops the host too', async () => {
   c.abort();
   await assert.rejects(async () => { for (;;) if ((await g.next()).done) return; }, { name: 'AbortError' });
   stand.venice.pace = 0;
+});
+
+test('a mark that a model lets slip never reaches the answer, however it is cut', () => {
+  const run = (s: string, n: number) => { const c = new Clean(); let out = ''; for (let i = 0; i < s.length; i += n) out += c.take(s.slice(i, i + n)); return out + c.end(); };
+  for (let n = 1; n < 60; n++) {
+    assert.equal(run('Hello! How can<ds_safety>[1, 1, 1]</ds_safety> \nI help you today?', n), 'Hello! How can I help you today?');
+    assert.equal(run('<ds_safety>[1]</ds_safety>\nYes.', n), 'Yes.');
+    assert.equal(run('Done.<ds_safety>[1, 0]</ds_safety>', n), 'Done.');
+    assert.equal(run('if (a < b) <div> <ds_ <<ds_safe x', n), 'if (a < b) <div> <ds_ <<ds_safe x');
+    assert.equal(run('a <', n), 'a <');
+    assert.equal(run('Cut off<ds_safety>[1, ', n), 'Cut off');
+  }
+  assert.equal(run(`<ds_safety>${'x'.repeat(400)}`, 7).length > 300, true);
 });
