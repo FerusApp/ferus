@@ -325,9 +325,6 @@ export class Till {
   async #settle(now: string[] | 'all'): Promise<void> {
     if ((await this.config(0)).paused) return;
     await this.#recover();
-    await this.#root(now === 'all');
-    const pots = await this.pots(0);
-    if (pots.batches === 0n) return;
     const at = nowSec();
     const early = new Set(this.#early);
     this.#early.clear();
@@ -339,6 +336,11 @@ export class Till {
       const u = this.#seen.get(d.wallet)?.purse.user;
       return !u || Number(u.until) - at < 1200;
     });
+    // The receipts of whoever pays now go under a root first. Without it nothing is charged, and the next round tries again.
+    const bare = this.db.prepare('SELECT 1 FROM uses WHERE wallet = ? AND charge IS NULL AND batch IS NULL LIMIT 1');
+    await this.#root(now === 'all' || due.some((d) => bare.get(d.wallet)));
+    const pots = await this.pots(0);
+    if (pots.batches === 0n) return;
     // Several people share a transaction as long as it fits.
     let ready: { ix: Instruction; row: number; wallet: string }[] = [];
     const flush = async () => {
@@ -366,7 +368,7 @@ export class Till {
     if (!user) { this.#fell(wallet, 'limit'); return []; }
     const { serviceUsdc } = await this.config();
     let number = user.charges + BigInt((this.db.prepare("SELECT COUNT(*) c FROM charges WHERE wallet = ? AND state = 'sent' AND number >= ?").get(wallet, toNumber(user.charges)) as { c: number }).c);
-    const uses = this.db.prepare('SELECT * FROM uses WHERE wallet = ? AND charge IS NULL ORDER BY n LIMIT 2000').all(wallet) as UseRow[];
+    const uses = this.db.prepare("SELECT u.* FROM uses u JOIN batches b ON b.number = u.batch AND b.state = 'done' WHERE u.wallet = ? AND u.charge IS NULL AND u.batch <= ? ORDER BY u.n LIMIT 2000").all(wallet, toNumber(batch)) as UseRow[];
     const out: { ix: Instruction; row: number; wallet: string }[] = [];
     let part: UseRow[] = [];
     let groups = new Map<string, { version: string; uses: number; line: string[] }>();
@@ -538,7 +540,7 @@ export class Till {
   #dropBatch(n: number): void {
     this.db.transaction(() => { this.db.prepare('UPDATE uses SET batch = NULL WHERE batch = ?').run(n); this.db.prepare('DELETE FROM batches WHERE number = ?').run(n); })();
   }
-  /** Puts new receipts under a root when it pays off, and at least once a day. */
+  /** Puts new receipts under a root: before anything of them is charged, and otherwise when it pays off or once a day. */
   async #root(force: boolean): Promise<void> {
     if (this.db.prepare("SELECT 1 FROM batches WHERE state = 'sent'").get()) return;
     const w = this.db.prepare('SELECT COUNT(*) c, MIN(at) oldest FROM uses WHERE batch IS NULL').get() as { c: number; oldest: number | null };

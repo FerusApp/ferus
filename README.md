@@ -148,7 +148,7 @@ The program is 35 instructions in Rust without a framework, about 107 KB, with o
 | strangers' code, files and addresses find nothing inside to hold on to | [`tools.test.ts`](engine/test/tools.test.ts) |
 | no simulated use costs more than was shown | [`pricing.test.ts`](engine/test/pricing.test.ts) |
 
-229 tests in all. Every code sample of the documentation is run by [`samples.test.ts`](tests/samples.test.ts), with the text the page shows.
+233 tests in all. Every code sample of the documentation is run by [`samples.test.ts`](tests/samples.test.ts), with the text the page shows.
 
 ## Who can do what
 

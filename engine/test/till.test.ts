@@ -109,7 +109,7 @@ test('when the answer of Solana gets lost, nothing is charged twice and nothing 
   await spend(till, a, 100_000n);
   await till.settle('all');
   await spend(till, a, 200_000n);
-  rpc.mishap = ['silent'];
+  rpc.mishap = [null, 'silent'];
   await till.settle([a.address]);
   assert.equal(w.holds(a.address), 20n * USDC - 300_000n);
   assert.equal(till.waiting(a.address), 200_000n, 'not sure yet, so it still counts');
@@ -118,7 +118,7 @@ test('when the answer of Solana gets lost, nothing is charged twice and nothing 
   assert.equal(w.holds(a.address), 20n * USDC - 300_000n);
   // One that never arrived is sent again, but only when the old one can no longer land.
   await spend(till, a, 50_000n);
-  rpc.mishap = ['lost'];
+  rpc.mishap = [null, 'lost'];
   await till.settle([a.address]);
   await till.settle([a.address]);
   assert.equal(w.holds(a.address), 20n * USDC - 300_000n);
@@ -134,7 +134,7 @@ test('landed without an answer, then the wallet ends everything and starts again
   await spend(till, a, 100_000n);
   await till.settle('all');
   await spend(till, a, 200_000n);
-  rpc.mishap = ['silent'];
+  rpc.mishap = [null, 'silent'];
   await till.settle([a.address]);
   w.pass(5n);
   await w.ok([w.p.endAll(a.address)], [a]);
@@ -148,7 +148,7 @@ test('landed without an answer, then the wallet ends everything and starts again
   assert.equal(till.waiting(a.address), 0n);
   // And the other way round: one that never landed before the end is charged from the new limit.
   await spend(till, a, 70_000n);
-  rpc.mishap = ['lost'];
+  rpc.mishap = [null, 'lost'];
   await till.settle([a.address]);
   await w.ok([w.p.endAll(a.address)], [a]);
   w.pass(5n);
@@ -156,6 +156,30 @@ test('landed without an answer, then the wallet ends everything and starts again
   db.prepare("UPDATE charges SET at = at - 200 WHERE state = 'sent'").run();
   await till.settle('all');
   assert.equal(w.holds(a.address), 20n * USDC - 370_000n);
+  w.check();
+});
+test('no receipt is charged before its batch is on Solana, also when that batch gets lost', async () => {
+  const { w, till, rpc, db } = await shop();
+  const a = await w.person(20n * USDC);
+  await w.allow(a, 10n * USDC);
+  await spend(till, a, 100_000n);
+  await till.settle('all');
+  for (const how of ['lost', 'silent'] as const) {
+    const had = w.holds(a.address), roots = w.pots().batches;
+    await spend(till, a, 40_000n);
+    rpc.mishap = [how];
+    await till.settle([a.address]);
+    assert.equal(w.holds(a.address), had, 'nothing moves without the batch');
+    assert.equal(till.waiting(a.address), 40_000n);
+    db.prepare("UPDATE batches SET at = at - 200 WHERE state = 'sent'").run();
+    await till.settle([a.address]);
+    await till.settle([a.address]);
+    assert.equal(w.holds(a.address), had - 40_000n);
+    assert.equal(w.pots().batches, roots + 1n);
+    assert.equal(till.waiting(a.address), 0n);
+  }
+  // Every charge names a batch that is not older than any of its receipts.
+  assert.equal((db.prepare('SELECT COUNT(*) c FROM uses u JOIN charges c ON c.id = u.charge WHERE u.batch IS NULL OR u.batch > c.batch').get() as { c: number }).c, 0);
   w.check();
 });
 test('a person with many AIs and long family lines is charged in several numbered steps', async () => {

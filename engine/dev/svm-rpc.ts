@@ -8,7 +8,7 @@ export class SvmRpc extends Rpc {
   readonly w: World;
   readonly done = new Map<string, { err: unknown; confirmationStatus: string }>();
   /** Set to make the next sends go wrong: "lost" never lands, "silent" lands but the answer gets lost. */
-  mishap: ('lost' | 'silent')[] = [];
+  mishap: ('lost' | 'silent' | null)[] = [];
   /** What landed, the oldest first, for looking back. */
   readonly past: { signature: string; tx: string; logs: string[]; back: string; keys: string[] }[] = [];
   constructor(w: World) { super('memory'); this.w = w; }
