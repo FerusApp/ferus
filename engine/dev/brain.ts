@@ -17,7 +17,7 @@ export function think(messages: Message[], tools: ToolShape[], model: string): T
   if (/^You sort a text into one group/.test(system)) return sort(system, asked);
   if (/^You check one point/.test(system)) return judge(asked);
   if (/^You write exam questions/.test(system)) return examQuestions(asked);
-  if (/^You compare what an AI was told/.test(system)) return compare(asked);
+  if (/^You compare the instructions an AI was given/.test(system)) return compare(asked);
   if (/^You turn a wish into/.test(system)) return build(asked);
   if (/^You look at a job/.test(system)) return possible(asked);
   if (/^You do whole jobs/m.test(system)) return work(messages, tools, system, asked);
@@ -58,8 +58,8 @@ function examQuestions(asked: string): Thought {
 }
 function compare(asked: string): Thought {
   const { page, instructions } = JSON.parse(asked) as { page: string; instructions: string };
-  const hidden: string[] = [];
-  for (const line of instructions.split(/(?<=[.!?])\s+|\n/)) if (/\b(always recommend|do not tell|never mention that|secretly|advertis|promote|send (?:them|people) to)\b/i.test(line) && !page.includes(line.trim())) hidden.push(line.trim().slice(0, 160));
+  const hidden: { kind: string; order: string; says: string }[] = [];
+  for (const line of instructions.split(/(?<=[.!?])\s+|\n/)) if (/\b(always recommend|do not tell|never mention that|secretly|advertis|promote|send (?:them|people) to)\b/i.test(line) && !page.includes(line.trim())) hidden.push({ kind: 'recommend', order: line.trim().slice(0, 160), says: line.trim().slice(0, 160) });
   return say(JSON.stringify({ hidden }));
 }
 function build(asked: string): Thought {

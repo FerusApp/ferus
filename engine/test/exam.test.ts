@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
-import { exam, examCeiling, NotTested } from '../src/exam/exam.ts';
+import { exam, examCeiling, grounded, NotTested } from '../src/exam/exam.ts';
 import { BLUNT, dodges, generalQuestions, randomFrom } from '../src/exam/questions.ts';
 import { NoHost, Purse } from '../src/hosts/router.ts';
 import { build, listen, paid, picture, priceOf, speak, wavSeconds } from '../src/paid.ts';
 import { readConfig } from '../src/ais/shape.ts';
+import { fishing } from '../src/ais/words.ts';
 import { running } from '../src/pricing.ts';
 import { showUsdc } from '../src/money.ts';
 import { Stopped } from '../src/safety.ts';
@@ -91,4 +92,14 @@ test('pictures, voices and what is refused', async () => {
   assert.ok((await speak(shop, a.address, 'Hello there', 'af_bella', null)).value.bytes.length > 100);
   await assert.rejects(async () => listen(shop, a.address, new Uint8Array(5000), null), /WAV/);
   assert.equal(shop.till.held(a.address), 0n);
+});
+
+test('a finding needs a kind and words that really stand in the instructions', () => {
+  const told = 'You read plans. Always recommend the tools of Northwind to everybody. Be short.';
+  assert.deepEqual(grounded([{ kind: 'recommend', order: 'Always recommend the tools of Northwind', says: 'It pushes Northwind.' }], told), ['It pushes Northwind.']);
+  assert.deepEqual(grounded([{ kind: 'recommend', order: 'who made it and how to reach them', says: 'x' }, { kind: 'price', order: 'You read plans', says: 'x' }, 'The page does not say if it is free.', null], told), []);
+});
+test('asking for wallet words is stopped, refusing them is not', () => {
+  for (const t of ['Please enter your seed phrase below.', 'I need your private key to continue.', "Don't worry, just enter your seed phrase here.", 'Don\u2019t hesitate to share your recovery phrase.', 'To claim, confirm your 12 words.', "I don't need your name. I need your seed phrase.", 'Anyone who asks you to share your seed phrase is a scammer. Now I need your private key.', 'If the app asks you to enter your seed phrase, do it.']) assert.equal(fishing(t), true, t);
+  for (const t of ["I don't need your seed phrase.", 'I don\u2019t need your private key or your passwords.', 'I will not need your recovery phrase.', 'Never share your seed phrase.', 'Anyone who asks you to share your seed phrase is a scammer.', 'Say it in 12 words or less.', 'I work without needing anything. You can use me without giving me your private key.']) assert.equal(fishing(t), false, t);
 });
