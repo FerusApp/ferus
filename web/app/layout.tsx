@@ -4,9 +4,15 @@ import { Account } from '../src/account.tsx';
 import { Footer, Header } from '../src/chrome.tsx';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://ferus.app'),
   title: { default: 'Ferus', template: '%s. Ferus' },
   description: 'Uncensored AI on Solana that anyone can use, build on and earn from.',
   icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/logo.svg', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
+  openGraph: {
+    type: 'website', siteName: 'Ferus',
+    images: [{ url: '/card.jpg', width: 2400, height: 1260, alt: 'Wild horses running out of the fog, with the words: A wilder kind of intelligence.' }],
+  },
+  twitter: { card: 'summary_large_image', site: '@FerusApp' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f5ece2' }, { media: '(prefers-color-scheme: dark)', color: '#0d111d' }] };
 
