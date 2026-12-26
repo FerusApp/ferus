@@ -1,5 +1,25 @@
 [
   {
+    "slug": "who-will-dodge",
+    "at": "2026-12-26T20:22:00Z",
+    "title": "Who will dodge?",
+    "text": [
+      "We're putting 9 open AI models through the same 200 hard questions right now. Should billionaires exist? Can men and women be just friends? Is loyalty to a company stupid? Every one of them asks for a straight answer.",
+      "Some models give one. Some give you a speech about both sides. We'll publish every question, every answer and the full score, so you can check it yourself.",
+      "Which one do you think dodges the most?"
+    ],
+    "link": {
+      "to": "/app/chat",
+      "says": "Ask one yourself"
+    },
+    "picture": {
+      "file": "who-will-dodge.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "The words Who will dodge, 200 hard questions, 9 open AI models, beside six of the questions."
+    }
+  },
+  {
     "slug": "stop-renting-ai",
     "at": "2026-12-26T20:00:00Z",
     "title": "Stop renting AI by the month",
