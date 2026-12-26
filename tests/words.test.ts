@@ -30,7 +30,7 @@ test('texts have no long dashes and no emojis', () => {
   assert.deepEqual(found, []);
 });
 
-/** Only what a visitor can read. Code may use its own words. */
+/** Only what a visitor can read. Code may use its own words. The one place that says where the token is bought is links.ts. */
 const pages = files.filter((f) => /^(web\/(app|src|content)\/|docs\/|packages\/[^/]+\/README\.md$|README\.md$)/.test(f) && /\.(tsx?|md|html|json)$/.test(f));
 const never: [RegExp, string][] = [
   [/API keys?\b/i, 'say access token'], [/pump\.?fun/i, 'no launch place'], [/coming soon/i, 'show nothing that is not there'],
@@ -44,6 +44,6 @@ const never: [RegExp, string][] = [
 const words = (line: string): string => line.replace(/(['"])(?:[\d.]+%|calc\([^'"]*\))\1/g, '""');
 test('pages keep to the words of the house', () => {
   const found: string[] = [];
-  for (const f of pages) read(f).split('\n').forEach((l, i) => { for (const [re, why] of never) if (re.test(words(l))) found.push(`${f}:${i + 1} ${why}`); });
+  for (const f of pages) read(f).split('\n').forEach((l, i) => { for (const [re, why] of never) if (re.test(words(l)) && !(why === 'no launch place' && f === 'web/src/links.ts')) found.push(`${f}:${i + 1} ${why}`); });
   assert.deepEqual(found, []);
 });

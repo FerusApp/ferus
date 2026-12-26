@@ -144,6 +144,11 @@ h2{font-size:clamp(33px,3.7vw,54px);line-height:1.08}
 .ktop .sky img{top:0;height:100%}
 .ktop .m2{top:60%;height:13%}
 .ktop .melt{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(to bottom,transparent,var(--bg) 96%);pointer-events:none}
+.ca{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:22px;padding:12px 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;animation:up .9s .88s var(--ease) both}
+.ca .dim{flex-basis:100%}
+.ca code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;flex:1 1 0;min-width:0}
+.ca b{font-weight:600;color:var(--clay);min-width:3.6em;text-align:right}
+.ca:hover{border-color:var(--ink)}
 .ktop .copy{position:absolute;z-index:3;left:var(--pad);top:clamp(120px,19cqh,170px);max-width:640px}
 
 /* the supply */
@@ -328,6 +333,7 @@ h2{font-size:clamp(33px,3.7vw,54px);line-height:1.08}
     <h1><span class="l"><span>What $FERUS</span></span><span class="l"><span>is for.</span></span></h1>
     <p class="lede">$FERUS is the token of Ferus on Solana. Makers lock it to list an AI, it is burned if they cheat, and every paid use burns some.</p>
     <a class="btn btn-fill" href="#supply">See what happens to it <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+    <button class="ca" id="ca" type="button" aria-label="Copy the token address"><span class="dim">Token address</span><code>E8QzsxUeVsECNSMes6nMJDvJhq45utHD6xvSCw8gpump</code><b aria-live="polite">Copy</b></button>
   </div>
 </section>
 
@@ -488,7 +494,7 @@ h2{font-size:clamp(33px,3.7vw,54px);line-height:1.08}
   <div class="in">
     <h2 data-r>Hold it, or lock it and list.</h2>
     <div class="btns" data-r style="--d:2">
-      <a class="btn btn-fill" href="#buy">Buy $FERUS <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+      <a class="btn btn-fill buy" href="/token">Buy $FERUS <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
       <a class="btn btn-line" href="/app/make">Make your own</a>
     </div>
   </div>
@@ -507,6 +513,8 @@ h2{font-size:clamp(33px,3.7vw,54px);line-height:1.08}
 <script src="/links.js"></script>
 <script src="/ferus.js"></script>
 <script>
+(function(){var b=document.getElementById('ca'),t=b.querySelector('b'),a=b.querySelector('code').textContent;
+b.addEventListener('click',function(){navigator.clipboard.writeText(a).then(function(){t.textContent='Copied';setTimeout(function(){t.textContent='Copy';},2000);},function(){getSelection().selectAllChildren(b.querySelector('code'));});});})();
 /* shared by workers, tested, build and $FERUS: figures that play while they are on screen */
 var FX=(function(){
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches||/still/.test(location.hash);

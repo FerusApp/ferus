@@ -200,6 +200,8 @@ docs/specs          payment, family tree, cheating, who sees what, never
 
 The program runs on Solana mainnet at [`6x8wwWgss3XEBwGzCbFeymX19VHGXHqCx8cpE4yg1eK2`](https://solscan.io/account/6x8wwWgss3XEBwGzCbFeymX19VHGXHqCx8cpE4yg1eK2), byte for byte what [`scripts/build-program.sh`](scripts/build-program.sh) builds from this repository. The engine and the app run at [ferus.app](https://ferus.app). The program can be upgraded, and it has not been reviewed by an outside firm.
 
+The token is $FERUS on Solana, [`E8QzsxUeVsECNSMes6nMJDvJhq45utHD6xvSCw8gpump`](https://solscan.io/token/E8QzsxUeVsECNSMes6nMJDvJhq45utHD6xvSCw8gpump). There is only this one.
+
 Found a hole? Use [a security advisory](https://github.com/FerusApp/ferus/security/advisories/new), so that it is read before it is public.
 
 [MIT](LICENSE). Use it at your own risk.
