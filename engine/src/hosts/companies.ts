@@ -4,7 +4,14 @@ import { HostError, type ChatRequest, type Found, type Host, type HostId, type P
 import { asJson, send } from './wire.ts';
 
 const SIZES = { square: [1024, 1024], wide: [1216, 832], tall: [832, 1216] } as const;
-const clean = (x: unknown, n: number): string => String(x ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+/** Search results come as pieces of web pages. The tags go first, then the signs written as codes become signs again, once. */
+export const clean = (x: unknown, n: number): string => String(x ?? '').replace(/<[^>]*>/g, ' ')
+  .replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|(amp|lt|gt|quot|apos|nbsp));/gi, (all, d?: string, h?: string, name?: string) => {
+    if (name) return NAMED[name.toLowerCase()]!;
+    const code = d ? Number(d) : parseInt(h!, 16);
+    return code >= 32 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : all;
+  }).replace(/\s+/g, ' ').trim().slice(0, n);
 const found = (list: unknown): Found[] =>
   (Array.isArray(list) ? list : []).flatMap((x: any) => {
     const url = String(x?.url ?? x?.link ?? '');

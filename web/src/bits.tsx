@@ -31,7 +31,8 @@ export function Avatar({ name, picture, size = 46 }: { name: string; picture?: b
   );
 }
 
-/** The little writing an answer may have: paragraphs, lists, headings, code, bold, links as plain text. */
+const cells = (line: string): string[] => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((x) => x.trim().replaceAll('\\|', '|'));
+/** The little writing an answer may have: paragraphs, lists, headings, tables, code, bold and links that show where they lead. */
 export function Words({ text }: { text: string }) {
   const out: ReactNode[] = [];
   const parts = text.split(/```/);
@@ -44,7 +45,25 @@ export function Words({ text }: { text: string }) {
     }
     let list: { tag: 'ul' | 'ol'; items: ReactNode[] } | null = null;
     const flush = () => { if (list) { out.push(list.tag === 'ul' ? <ul key={`l${out.length}`}>{list.items}</ul> : <ol key={`l${out.length}`}>{list.items}</ol>); list = null; } };
-    for (const line of part.split('\n')) {
+    const lines = part.split('\n');
+    for (let at = 0; at < lines.length; at++) {
+      const line = lines[at]!;
+      if (line.includes('|') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(lines[at + 1] ?? '')) {
+        flush();
+        const rows: string[][] = [];
+        let end = at + 2;
+        while (lines[end]?.includes('|')) rows.push(cells(lines[end++]!));
+        const names = cells(line);
+        out.push(
+          <div className="wide" key={`t${out.length}`}><table>
+            <thead><tr>{names.map((x, i) => <th key={i}><Inline text={x} /></th>)}</tr></thead>
+            <tbody>{rows.map((row, i) => <tr key={i}>{names.map((_, k) => <td key={k}><Inline text={row[k] ?? ''} /></td>)}</tr>)}</tbody>
+          </table></div>,
+        );
+        at = end - 1;
+        continue;
+      }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); out.push(<hr key={`r${out.length}`} />); continue; }
       const item = /^\s*(?:[-*]|(\d+)[.)])\s+(.*)$/.exec(line);
       if (item) {
         const tag = item[1] ? 'ol' : 'ul';
@@ -61,12 +80,22 @@ export function Words({ text }: { text: string }) {
   });
   return <>{out}</>;
 }
+const LINK = /^\[([^\]\n]+)\]\((https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*)\)$/;
+/** Words from a model can call a link anything, so the real host always stands beside it. */
+function Out({ url, says }: { url: string; says?: string }) {
+  let host: string;
+  try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { return <>{says ? `${says} ${url}` : url}</>; }
+  return <><a href={url} target="_blank" rel="noopener noreferrer nofollow ugc">{says ?? host}</a>{says && says !== host ? <span className="host"> ({host})</span> : null}</>;
+}
 function Inline({ text }: { text: string }) {
-  const bits = text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/);
+  const bits = text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*\)|https?:\/\/[^\s<>"'`*|]*[^\s<>"'`*|.,;:!?)\]]|\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/);
   return (
     <>
       {bits.map((b, i) => {
-        if (b.length > 4 && b.startsWith('**') && b.endsWith('**')) return <strong key={i}>{b.slice(2, -2)}</strong>;
+        const link = LINK.exec(b);
+        if (link) return <Out key={i} url={link[2]!} says={link[1]!} />;
+        if (/^https?:\/\//.test(b)) return <Out key={i} url={b} />;
+        if (b.length > 4 && b.startsWith('**') && b.endsWith('**')) return <strong key={i}><Inline text={b.slice(2, -2)} /></strong>;
         if (b.length > 2 && b.startsWith('`') && b.endsWith('`')) return <code key={i}>{b.slice(1, -1)}</code>;
         if (b.length > 2 && b.startsWith('*') && b.endsWith('*')) return <em key={i}>{b.slice(1, -1)}</em>;
         return <Fragment key={i}>{b}</Fragment>;

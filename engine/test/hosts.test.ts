@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { StandIn, type Kind } from '../dev/stand-ins.ts';
-import { COMPANIES } from '../src/hosts/companies.ts';
+import { clean, COMPANIES } from '../src/hosts/companies.ts';
 import { Clean } from '../src/hosts/common.ts';
 import { MODELS, modelById, PICTURES, SEARCHER, SPEAKER, LISTENER } from '../src/hosts/catalog.ts';
 import { NoHost, Purse, Router, type Answer, type AskEvent, type AskOptions } from '../src/hosts/router.ts';
@@ -184,4 +184,10 @@ test('a mark that a model lets slip never reaches the answer, however it is cut'
     assert.equal(run('Cut off<ds_safety>[1, ', n), 'Cut off');
   }
   assert.equal(run(`<ds_safety>${'x'.repeat(400)}`, 7).length > 300, true);
+});
+
+test('titles from the web are plain words again', () => {
+  assert.equal(clean('Node.js v26.15.0 &amp; Release <b>Date</b>', 200), 'Node.js v26.15.0 & Release Date');
+  assert.equal(clean('It&#39;s &quot;new&quot; &#x2014; &amp;lt;b&amp;gt;', 200), 'It\'s "new" \u2014 &lt;b&gt;');
+  assert.equal(clean('&#0; &#xD800; &bogus;', 200), '&#0; &#xD800; &bogus;');
 });
