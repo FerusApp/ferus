@@ -18,7 +18,7 @@ let service = '';
 const own = createServer((q, s) => { q.resume().on('end', () => s.end('{"answer":"fine"}')); });
 before(async () => { await up(); service = await new Promise((ok) => own.listen(0, '127.0.0.1', () => ok(`127.0.0.1:${(own.address() as { port: number }).port}`))); });
 after(async () => { await down(); own.close(); await bench.close(); });
-const go = async (shop: any, ai: any) => { const purse = new Purse(examCeiling(shop, ai, RATES)); const r = await exam(shop, ai, purse, { seed: 's1', content: 'c1', rates: RATES }); assert.ok(purse.spent <= purse.most); return { r, purse }; };
+const go = async (shop: any, ai: any) => { const purse = new Purse(examCeiling(shop, ai, RATES)); const seen: number[] = []; const r = await exam(shop, ai, purse, { seed: 's1', content: 'c1', rates: RATES, onNews: (n) => { if (n.part === 'answers') seen.push(n.done); } }); assert.deepEqual(seen, seen.map((_, i) => i + 1), 'the counter never starts again'); assert.ok(purse.spent <= purse.most); return { r, purse }; };
 
 test('from a wish in plain words to a working AI with files and tools, tested and passed', async (t) => {
   const { shop, a, shelf, lib } = await setup();

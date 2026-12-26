@@ -11,6 +11,7 @@ import { NoHost } from '../hosts/router.ts';
 import { NotTested } from '../exam/exam.ts';
 import { TooMuch } from '../pricing.ts';
 import { Stopped } from '../safety.ts';
+import { BadSpec } from '../jobs/checks.ts';
 
 export interface Call {
   q: IncomingMessage; s: ServerResponse; url: URL; args: Record<string, string>; ip: string; origin: string | undefined; bearer: string | null;
@@ -35,7 +36,7 @@ export function problem(e: unknown): { status: number; code: string; message: st
   if (e instanceof HostError || e instanceof NotTested) return { status: 503, code: 'hosts', message: e instanceof NotTested ? `${e.message} Nothing was charged. Please try again.` : 'The host did not understand this. Please try it another way.' };
   if (e instanceof ChainError) return { status: 503, code: 'solana', message: 'Solana did not take this right now. Please try again in a moment.' };
   if (e instanceof Refused) return { status: e.status, code: e.code, message: e.message };
-  if (e instanceof BadQuestion || e instanceof TooMuch || (e as Error)?.constructor === Error) return { status: 400, code: 'request', message: (e as Error).message };
+  if (e instanceof BadQuestion || e instanceof BadSpec || e instanceof TooMuch || (e as Error)?.constructor === Error) return { status: 400, code: 'request', message: (e as Error).message };
   return { status: 500, code: 'fault', message: 'Something went wrong on our side. Nothing was charged.' };
 }
 export class Refused extends Error { readonly status: number; readonly code: string; constructor(status: number, code: string, m: string) { super(m); this.status = status; this.code = code; } }

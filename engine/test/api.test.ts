@@ -206,6 +206,9 @@ test('jobs, plans and bounties over the API', async () => {
   const { e, w, call, person, land, end } = await engine();
   const p = await person();
   const job = { title: 'Ten roasters', task: 'Make a list of ten small coffee roasters with name and website.', checks: [{ kind: 'count', what: 'rows', least: 10, most: 10, file: 'list.csv' }], model: 'glm-5.3-flash-uncensored' };
+  const wrong = await call('POST', '/api/jobs/price', { ...job, checks: [{ ...job.checks[0], least: 10, most: 5 }] }, p.t);
+  assert.equal(wrong.status, 400, 'a mistake in the job is said in words, not as a fault of ours');
+  assert.match(JSON.stringify(wrong.json), /cannot be more than the most/);
   const price = (await call('POST', '/api/jobs/price', job, p.t)).json;
   const o = (await call('POST', '/api/jobs/order', { job, agreed: price.amount, hours: 24 }, p.t)).json;
   assert.equal((await call('POST', '/api/jobs/landed', { address: o.address }, p.t)).status, 404);

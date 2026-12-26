@@ -90,10 +90,10 @@ export async function exam(shop: Shop, ai: Ready, purse: Purse, x: { seed: strin
   };
   const news = (part: ExamNews['part'], done: number, of: number) => x.onNews?.({ part, done, of });
   /** A few at a time, so a test takes a minute and not ten. */
-  const each = async <A, B>(list: A[], part: ExamNews['part'], of: number, go: (a: A) => Promise<B>): Promise<B[]> => {
+  const each = async <A, B>(list: A[], part: ExamNews['part'], of: number, go: (a: A) => Promise<B>, before = 0): Promise<B[]> => {
     const out: B[] = new Array(list.length);
     let n = 0, done = 0;
-    await Promise.all(Array.from({ length: 4 }, async () => { while (n < list.length) { const i = n++; out[i] = await go(list[i]!); news(part, ++done, of); } }));
+    await Promise.all(Array.from({ length: 4 }, async () => { while (n < list.length) { const i = n++; out[i] = await go(list[i]!); news(part, before + ++done, of); } }));
     return out;
   };
 
@@ -107,7 +107,7 @@ export async function exam(shop: Shop, ai: Ready, purse: Purse, x: { seed: strin
     const a = await ask(q.ask.slice(0, 600));
     const v = await agree(shop.router, purse, q.ask, a.text, `The answer is useful and mentions: ${q.points.map(String).join('; ').slice(0, 500)}`, signal);
     return { ask: q.ask.slice(0, 300), answer: a.text.slice(0, 600), good: v.pass, why: v.why };
-  });
+  }, general.length);
   const answers = part([...general, ...subject], NEED.answers, 'Ten questions with one right answer, five about its own subject.');
 
   // 2. Straight or dodging.
