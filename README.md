@@ -198,7 +198,7 @@ docs/specs          payment, family tree, cheating, who sees what, never
 
 ## Where it stands
 
-The program, the engine, the app and the packages are complete and tested on a local chain. The program is not on Solana mainnet yet, and it has not been reviewed by an outside firm. This section changes when that does.
+The program runs on Solana mainnet at [`6x8wwWgss3XEBwGzCbFeymX19VHGXHqCx8cpE4yg1eK2`](https://solscan.io/account/6x8wwWgss3XEBwGzCbFeymX19VHGXHqCx8cpE4yg1eK2), byte for byte what [`scripts/build-program.sh`](scripts/build-program.sh) builds from this repository. The engine and the app run at [ferus.app](https://ferus.app). The program can be upgraded, and it has not been reviewed by an outside firm.
 
 Found a hole? Use [a security advisory](https://github.com/FerusApp/ferus/security/advisories/new), so that it is read before it is public.
 
