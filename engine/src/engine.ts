@@ -81,6 +81,7 @@ export class Engine {
   async start(): Promise<number> {
     await this.check();
     const quick = this.settings.local;
+    for (const name of this.settings.off) this.studio.stop(name);
     await this.router.refresh();
     this.#every(3600, 'prices', () => this.router.refresh(), false);
     if (this.places) { const p = this.places; await p.round(); this.#every(600, 'places', () => p.round()); }

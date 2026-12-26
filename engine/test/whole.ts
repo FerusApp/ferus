@@ -17,7 +17,7 @@ export async function engine(over: Partial<Settings> = {}, swap?: Swapper) {
   const rpc = new SvmRpc(w);
   const settings: Settings = {
     port: 0, data: '', site: SITE, rpc: '', publicRpc: '', program: w.id, usdc: w.usdc, settlerSecret: new Uint8Array(32), margin: 2000n, perUse: 1500n, reserve: 500n, mostOpen: 100_000_000n, firstOpen: 100_000_000n,
-    hosts: Object.fromEntries(IDS.map((id) => [id, { token: 'stand-in', url: url[id] }])), local: false, localServices: [], settleEvery: 600, examModels: false, keeper: null, perks: null, atOnce: 50, jobsAtOnce: 2, proxies: 0, priority: 0n, ...over,
+    hosts: Object.fromEntries(IDS.map((id) => [id, { token: 'stand-in', url: url[id] }])), local: false, localServices: [], settleEvery: 600, examModels: false, keeper: null, perks: null, atOnce: 50, jobsAtOnce: 2, proxies: 0, priority: 0n, off: [], ...over,
   };
   const e = new Engine(settings, { rpc, db: openDb(':memory:'), ...(swap ? { swap } : {}) });
   // The settle account of the world in memory.

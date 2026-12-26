@@ -113,6 +113,13 @@ test('an AI from a wish to the store over the API, and its maker sees who paid',
   assert.equal(paid.days.at(-1).uses, 1);
   assert.equal(paid.payments[0].amount, '30000');
   assert.ok(paid.payments[0].tx.length > 60);
+  // Taken off the site: not in the store, not usable, and what was earned stays.
+  e.studio.stop('plain-verdict');
+  assert.equal((await call('GET', '/api/store')).json.all, 0);
+  assert.equal((await call('GET', '/v1/ais', undefined, other.t)).json?.all ?? 0, 0);
+  const off = await call('POST', '/api/ask', { ai: 'plain-verdict', turns: [{ role: 'user', text: 'Is my plan any good?' }] }, other.t);
+  assert.ok(off.status >= 400 && !off.text.includes('"done"'), off.text.slice(0, 200));
+  assert.equal((await call('GET', '/api/maker', undefined, m.t)).json.total, '30000');
   await end();
 });
 test('programs: the usual chat request works, whole and in a stream, for models and for AIs', async () => {

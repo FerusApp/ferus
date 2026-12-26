@@ -36,6 +36,8 @@ export interface Settings {
   /** How many servers of our own stand in front of this one. Needed to know the address of a visitor. */
   proxies: number;
   priority: bigint;
+  /** AIs that are taken off the site when the engine starts, for whoever runs it without a way into the machine. */
+  off: string[];
 }
 
 const need = (env: NodeJS.ProcessEnv, k: string): string => {
@@ -78,6 +80,6 @@ export function readSettings(env: NodeJS.ProcessEnv = process.env): Settings {
     keeper: env.KEEPER_WALLET?.trim() ? { secret: secretOf(env.KEEPER_WALLET), swap: need(env, 'KEEPER_SWAP') } : null,
     perks: ((p) => (p.every(Boolean) ? { front: BigInt(p[0]!), side: BigInt(p[1]!), room: BigInt(p[2]!) } : null))([env.PERK_FRONT, env.PERK_SIDE, env.PERK_ROOM].map((x) => x?.trim())),
     atOnce: Number(env.AT_ONCE ?? 200), jobsAtOnce: Number(env.JOBS_AT_ONCE ?? 4), proxies: Number(env.PROXIES ?? 0),
-    priority: BigInt(env.PRIORITY_FEE ?? '10000'),
+    priority: BigInt(env.PRIORITY_FEE ?? '10000'), off: (env.AIS_OFF ?? '').split(',').map((x) => x.trim()).filter(Boolean),
   };
 }
