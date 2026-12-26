@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "dex-is-paid",
+    "at": "2026-12-26T18:40:00Z",
+    "title": "Dex is paid",
+    "text": ["$FERUS now has its full profile on Dex Screener, with the logo and the site. Follow the chart there, and try the AI yourself at ferus.app."],
+    "link": { "to": "https://dexscreener.com/solana/3abrsty9z8numhvwh7fm2amd6awi6vna7fnyu5g8ocbz", "says": "Open the chart" },
+    "picture": { "file": "dex-paid.jpg", "w": 2400, "h": 1350, "alt": "Horses on a misty plain with the Ferus and Dex Screener logos and the words: Dex is paid." }
+  },
+  {
+    "slug": "ferus-is-live",
+    "at": "2026-12-26T18:36:00Z",
+    "title": "Ferus is live",
+    "text": ["Most AI dodges the question. Ferus gives you a straight answer. It's uncensored AI on Solana, where you see the price before you ask and pay for each answer from your own wallet. No account and no subscription.", "You can also build your own AI, set your price and get paid when people use it."],
+    "link": { "to": "/token", "says": "See the token address" },
+    "picture": { "file": "launch.jpg", "w": 2400, "h": 1350, "alt": "The opening of the Ferus film." },
+    "video": "launch.mp4"
+  },
+  {
+    "slug": "build-on-ferus",
+    "at": "2026-12-26T18:15:00Z",
+    "title": "Build on Ferus",
+    "text": ["Three packages are out on npm. With ferus-sdk you ask any AI on Ferus from your own code. With ferus-mcp your AI agent can find, ask and hire AIs on Ferus. With ferus-chatbox you put a Ferus AI on your own website with one script tag."],
+    "link": { "to": "/build", "says": "See how to build with them" },
+    "picture": { "file": "build.jpg", "w": 2400, "h": 1350, "alt": "The words Build on Ferus, with the names of three packages: ferus-sdk, ferus-mcp and ferus-chatbox." }
+  }
+]

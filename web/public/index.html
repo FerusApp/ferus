@@ -60,6 +60,14 @@ h1 .l>span{display:block;animation:rise 1.05s var(--ease) both}
 h1 .l:nth-child(1)>span{animation-delay:.35s}
 h1 .l:nth-child(2)>span{animation-delay:.47s}
 .copy p{margin-top:22px;font-size:clamp(17px,1.4vw,20px);line-height:1.6;color:inherit;opacity:.96;max-width:33em;text-wrap:pretty;animation:up .9s .78s var(--ease) both}
+.latest{display:inline-flex;align-items:center;gap:12px;max-width:100%;margin-bottom:26px;padding:6px 18px 6px 6px;border-radius:14px;background:rgba(253,245,236,.94);color:#2a1f1b;font-size:16px;line-height:1.3;box-shadow:0 16px 34px -20px rgba(24,13,9,.7);transition:transform .5s var(--ease);animation:up .9s .2s var(--ease) both}
+.latest img{flex:none;width:64px;height:36px;border-radius:9px;object-fit:cover}
+.latest .lt{color:#6a5850;white-space:nowrap}
+.latest b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.latest svg{flex:none;width:15px;height:15px;color:#b5553b;transition:transform .5s var(--ease)}
+.latest:hover{transform:translateY(-2px)}
+.latest:hover svg{transform:translateX(4px)}
+@media (max-width:700px){.latest{margin-bottom:18px;font-size:15px;gap:10px;padding-right:14px}}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;animation:up .9s .92s var(--ease) both}
 @keyframes photoIn{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:none}}
 @keyframes rise{from{transform:translateY(112%)}to{transform:none}}
@@ -627,6 +635,7 @@ p{text-wrap:pretty}
   <div class="shade"></div>
   <div class="melt"></div>
   <div class="copy" id="copy">
+    <!-- latest --><a class="latest" href="/updates"><img src="/updates/dex-paid-small.jpg" width="64" height="36" alt=""><span class="lt">Latest post</span><b>Dex is paid</b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a><!-- /latest -->
     <h1><span class="l"><span>A wilder kind</span></span><span class="l"><span>of intelligence.</span></span></h1>
     <p>Uncensored AI on Solana that answers you straight. Ask a question, hand over a whole job, or describe your own AI without code and get paid in USDC each time somebody uses it.</p>
     <div class="cta">
@@ -1002,7 +1011,7 @@ p{text-wrap:pretty}
   <div class="wrap">
     <a class="brand" href="/"><i></i>Ferus</a>
     <span>Uncensored AI on Solana.</span>
-    <nav aria-label="Footer"><a href="/use">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/tested">Tested</a><a href="/token">$FERUS</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/risk">Risk</a><a href="https://github.com/">GitHub</a><a href="https://x.com/">X</a></nav>
+    <nav aria-label="Footer"><a href="/use">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/tested">Tested</a><a href="/token">$FERUS</a><a href="/store">Store</a><a href="/updates">Updates</a><a href="/docs">Docs</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/risk">Risk</a><a href="https://github.com/">GitHub</a><a href="https://x.com/">X</a></nav>
     <p>Ferus is new software and $FERUS is a token, not an investment. Nothing here is financial advice. Use both at your own risk.</p>
   </div>
 </footer>

@@ -19,6 +19,8 @@ const config: NextConfig = {
       beforeFiles: [
         { source: '/', destination: '/index.html' },
         ...pages.map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
+        { source: '/updates', destination: '/updates/index.html' },
+        { source: '/updates/:slug([a-z0-9-]+)', destination: '/updates/:slug.html' },
         { source: '/api/:path*', destination: `${engine}/api/:path*` },
         { source: '/v1/:path*', destination: `${engine}/v1/:path*` },
         { source: '/box/:path*', destination: `${engine}/box/:path*` },

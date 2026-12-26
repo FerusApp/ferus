@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node make-links.ts && next dev",
-    "build": "node make-links.ts && next build",
+    "dev": "node make-links.ts && node make-updates.ts && next dev",
+    "build": "node make-links.ts && node make-updates.ts && next build",
     "start": "next start"
   },
   "dependencies": {
