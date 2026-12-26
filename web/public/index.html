@@ -29,12 +29,14 @@
 .hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden;container-type:size;background:var(--bg)}
 .scene{position:absolute;left:50%;bottom:0;width:max(100cqw,160cqh);aspect-ratio:16/10;transform:translateX(-50%)}
 .scene-in{position:absolute;inset:0;animation:photoIn 1.7s var(--ease) both;transform-origin:60% 55%}
-.px{position:absolute;inset:0;will-change:transform}
+.px{position:absolute;inset:0}
 .px img{position:absolute;left:0;width:100%;display:block;user-select:none;-webkit-user-drag:none}
 .sky img{top:0;height:100%}
-.night{opacity:0}
-[data-theme="dark"] .night{opacity:1}
-[data-theme="dark"] .day{opacity:0}
+.night{opacity:0;visibility:hidden}
+[data-theme="dark"] .night{opacity:1;visibility:visible}
+[data-theme="dark"] .day{opacity:0;visibility:hidden}
+/* both are there only while the theme fades from one to the other */
+html.theming .day,html.theming .night{visibility:visible}
 .mist{position:absolute;left:0;width:200%;background-repeat:repeat-x;background-size:50% 100%;opacity:var(--mist-o);will-change:transform;pointer-events:none}
 .m1{top:33%;height:17%;background-image:url(/mist-1.png);animation:drift 150s linear infinite}
 .m2{top:63%;height:12%;--mist-o:.45;background-image:url(/mist-2.png);animation:driftBack 110s linear infinite}
@@ -44,7 +46,7 @@
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(24,13,9,.5),rgba(24,13,9,0) 30%),radial-gradient(95% 88% at 4% 20%,rgba(30,17,11,.7),rgba(30,17,11,.42) 45%,rgba(30,17,11,0) 78%)}
 [data-theme="dark"] .m2{--mist-o:.2}
 [data-theme="dark"] .shade{background:linear-gradient(to bottom,rgba(8,11,20,.5),rgba(8,11,20,0) 30%),radial-gradient(95% 88% at 4% 20%,rgba(8,11,20,.5),rgba(8,11,20,0) 74%)}
-.copy{position:absolute;z-index:3;left:var(--pad);top:clamp(112px,16.5vh,176px);max-width:720px;color:#fdf5ec;will-change:transform,opacity}
+.copy{position:absolute;z-index:3;left:var(--pad);top:clamp(112px,16.5vh,176px);max-width:720px;color:#fdf5ec}
 .copy .btn-line,.top .btn-line{color:#fdf5ec;border-color:rgba(253,245,236,.5)}
 .copy .btn-line:hover,.top .btn-line:hover{border-color:#fdf5ec}
 .top .brand,.top .nav,.top .tools{color:#fdf5ec;transition:color .4s ease}
@@ -201,7 +203,7 @@ h1 .l:nth-child(2)>span{animation-delay:.47s}
 
 /* workers and tested, on the photo */
 .plate{overflow:hidden;padding:clamp(60px,8vh,80px) 0 0;min-height:calc(min(100svh,62.5vw) + 330px)}
-.plate .ph{position:absolute;left:0;right:0;bottom:-3%;height:min(108svh,67.5vw);will-change:transform}
+.plate .ph{position:absolute;left:0;right:0;bottom:-3%;height:min(108svh,67.5vw)}
 .plate .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .plate .ph::before,.plate .ph::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
 .plate .ph::before{top:-1px;height:44%;background:linear-gradient(to bottom,var(--bg) 4%,transparent)}
@@ -497,7 +499,7 @@ main h2{font-size:clamp(34px,3.7vw,54px);line-height:1.08}
   .what .intro{grid-template-columns:minmax(0,1fr);gap:14px}
   .three{grid-template-columns:minmax(0,1fr);gap:30px}
   .plate{min-height:0;padding-bottom:64vw}
-  .plate .ph{height:76vw;bottom:0;transform:none!important;overflow:hidden}
+  .plate .ph{height:76vw;bottom:0;overflow:hidden}
   .plate .ph img{top:-24%;height:138%;object-position:84% 50%}
   .plate .ph::after{height:22%}
   .plate::after{height:44px}
@@ -505,6 +507,7 @@ main h2{font-size:clamp(34px,3.7vw,54px);line-height:1.08}
 }
 @media (max-width:700px){
   .hero{min-height:760px}
+  .m2{display:none}
   .scene{left:auto;right:0;bottom:-7.5%;width:172cqh;transform:translateX(12%)}
   .copy .cta{gap:8px;margin-top:28px}
   .copy .btn{height:50px;padding:0 clamp(14px,4.6vw,22px);font-size:16px;gap:8px}
@@ -612,10 +615,10 @@ p{text-wrap:pretty}
 <section class="hero" id="hero">
   <div class="scene" aria-hidden="true">
     <div class="scene-in">
-      <div class="px sky" data-p=".34"><img class="day" src="/hero-day.jpg" alt=""><img class="night" src="/hero-night.jpg" alt="" fetchpriority="low"></div>
-      <div class="px" data-p=".27"><div class="mist m1"></div></div>
-      <div class="px" data-p=".1"><div class="mist m2"></div></div>
-      <div class="px" data-p="-.04"><div class="mist m3"></div></div>
+      <div class="px sky"><picture><source media="(max-width:700px)" srcset="/hero-day-phone.jpg"><img class="day" src="/hero-day.jpg" alt=""></picture><picture><source media="(max-width:700px)" srcset="/hero-night-phone.jpg"><img class="night" src="/hero-night.jpg" alt="" fetchpriority="low"></picture></div>
+      <div class="px"><div class="mist m1"></div></div>
+      <div class="px"><div class="mist m2"></div></div>
+      <div class="px"><div class="mist m3"></div></div>
     </div>
   </div>
   <div class="shade"></div>
@@ -1007,7 +1010,6 @@ p{text-wrap:pretty}
 (function(){
   var doc=document.documentElement, $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var small=window.matchMedia('(max-width:900px)');
   var wide=window.matchMedia('(min-width:1101px)');
 
   /* words that arrive one by one */
@@ -1168,24 +1170,8 @@ p{text-wrap:pretty}
 
   /* token: the three rows only move while they are on screen */
   var token=$('#token'); seen(token,function(v){token.classList.toggle('run',v)},.2);
+  var top=$('#hero'); seen(top,function(v){top.classList.toggle('paused',!v)},0);
   var closing=$('#start'); seen(closing,function(v){closing.classList.toggle('paused',!v)},0);
-
-  /* scroll work: one loop, eased */
-  var layers=$$('#hero .px').map(function(el){return {el:el,p:+el.getAttribute('data-p')}}), copy=$('#copy'), hero=$('#hero');
-  var ph=$('#ph'), plate=$('#workers');
-  var cur2=0, target=0, ticking=false;
-  function frame(){
-    cur2+=(target-cur2)*(still?1:.14); if(Math.abs(target-cur2)<.2)cur2=target;
-    var vh=innerHeight, hh=hero.offsetHeight;
-    if(!still&&cur2<hh*1.1){
-      for(var i=0;i<layers.length;i++)layers[i].el.style.transform='translate3d(0,'+(cur2*layers[i].p).toFixed(1)+'px,0)';
-      copy.style.transform='translate3d(0,'+(-cur2*.12).toFixed(1)+'px,0)'; copy.style.opacity=Math.max(0,1-cur2/(hh*.62)).toFixed(3);
-    }
-    if(!still&&!small.matches){var r=plate.getBoundingClientRect(); if(r.bottom>0&&r.top<vh)ph.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-.06).toFixed(1)+'px,0)';}
-    if(cur2!==target)requestAnimationFrame(frame); else ticking=false;
-  }
-  function onScroll(){target=scrollY; if(!ticking){ticking=true;requestAnimationFrame(frame)}}
-  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
 })();
 </script>
 </body>
