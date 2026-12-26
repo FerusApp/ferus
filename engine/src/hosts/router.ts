@@ -12,6 +12,9 @@ export class Purse {
   get left(): bigint { return this.most - this.spent; }
   can = (x: bigint): boolean => x <= this.left;
   add(x: bigint): void { this.spent += x; }
+  /** Puts room aside for something that runs at the same time, so the two can never spend the same money. */
+  part(most: bigint): Purse { this.spent += most; return new Purse(most); }
+  back(p: Purse): void { this.spent -= p.most - p.spent; }
 }
 
 export class NoHost extends Error {
@@ -31,7 +34,7 @@ export type AskEvent =
   | { kind: 'again'; host: string };
 export interface Answer extends ChatEnd { text: string; host: HostId; hostName: string; hostModel: string; cost: bigint; first: number; ms: number }
 
-interface State { restUntil: number; strikes: number; good: number; bad: number; speed: number; lies: number }
+interface State { restUntil: number; strikes: number; good: number; bad: number; speed: number; seen: number; lies: number }
 const REST: Record<Trouble, number> = { down: 30_000, slow: 45_000, broken: 20_000, busy: 15_000, account: 600_000, missing: 3_600_000, refused: 0, bad: 0 };
 
 export interface AskOptions {
@@ -65,7 +68,7 @@ export class Router {
   }
   #at(k: string): State {
     let s = this.#state.get(k);
-    if (!s) this.#state.set(k, (s = { restUntil: 0, strikes: 0, good: 0, bad: 0, speed: 0, lies: 0 }));
+    if (!s) this.#state.set(k, (s = { restUntil: 0, strikes: 0, good: 0, bad: 0, speed: 0, seen: 0, lies: 0 }));
     return s;
   }
   price = (h: Home): { in: bigint; out: bigint } => this.#prices.get(`${h.host} ${h.model}`) ?? h.price;
@@ -104,7 +107,9 @@ export class Router {
       const p = this.price(h);
       const cost = Number(p.in * 3n + p.out);
       const fails = (s.bad + 0.2) / (s.good + s.bad + 2);
-      return cost * (1 + 1.5 * fails) * (1 + Math.min(s.speed, 20_000) / 20_000);
+      // People wait for this, so every two seconds count as much as the price itself. What was slow long ago gets another chance.
+      const wait = Math.min(s.speed, 20_000) * 0.5 ** ((at - s.seen) / 600_000);
+      return cost * (1 + 1.5 * fails) * (1 + wait / 2000);
     };
     const awake = usable.filter((h) => this.#at(`${h.host} ${h.model}`).restUntil <= at).sort((a, b) => score(a) - score(b));
     const resting = usable.filter((h) => !awake.includes(h)).sort((a, b) => this.#at(`${a.host} ${a.model}`).restUntil - this.#at(`${b.host} ${b.model}`).restUntil);
@@ -127,6 +132,7 @@ export class Router {
   }
   #worked(k: string, first: number): void {
     const s = this.#at(k);
+    s.seen = this.now();
     s.good = s.good * 0.9 + 1;
     s.bad *= 0.9;
     s.strikes = 0;
@@ -144,6 +150,7 @@ export class Router {
       if (!o.purse.can(most)) { if (last === 'none') last = 'budget'; continue; }
       const start = this.now();
       let first = 0;
+      let spoke = 0;
       let text = '';
       let settled = false;
       try {
@@ -153,7 +160,7 @@ export class Router {
           ...(o.temperature === undefined ? {} : { temperature: o.temperature }), ...(o.model.thinks ? { effort: o.effort ?? o.model.effort ?? 'low' } : {}), ...(o.signal ? { signal: o.signal } : {}),
         })) {
           if (!first) { first = Math.max(1, this.now() - start); yield { kind: 'from', host: host.name }; }
-          if (e.kind === 'text') { text += e.text; yield { kind: 'text', text: e.text }; }
+          if (e.kind === 'text') { spoke ||= Math.max(1, this.now() - start); text += e.text; yield { kind: 'text', text: e.text }; }
           else if (e.kind === 'thinking') yield { kind: 'thinking' };
           else end = e.end;
         }
@@ -166,7 +173,7 @@ export class Router {
         if (end.model && !sameModel(end.model, h.model)) throw spent(new HostError(h.host, 'broken', `Another model answered: ${end.model.slice(0, 80)}`));
         if (end.reason === 'filter') throw spent(new HostError(h.host, 'refused', 'The host stopped the answer.'));
         if (!text.trim() && !end.calls.length) throw spent(new HostError(h.host, 'broken', 'The answer was empty.'));
-        this.#worked(k, first);
+        this.#worked(k, spoke || first);
         this.onAttempt({ host: h.host, model: o.model.id, trouble: null, cost, ms: this.now() - start });
         return { ...end, text, host: h.host, hostName: host.name, hostModel: h.model, cost, first, ms: this.now() - start };
       } catch (e) {

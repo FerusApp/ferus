@@ -9,7 +9,7 @@ import { CHECKERS, DEFAULT_MODEL, modelById, SEARCHER, type Model } from './host
 import { NoHost, Purse, type Answer, type Router } from './hosts/router.ts';
 import type { Message, Part, ToolCall, ToolShape } from './hosts/types.ts';
 import { mostTokensIn, offered, running, type Rates } from './pricing.ts';
-import { byRule, check, CHECK_HEAD, CHECK_OUT, piecesOf, Stopped } from './safety.ts';
+import { byRule, check, checkBeside, CHECK_HEAD, CHECK_OUT, piecesOf, Stopped } from './safety.ts';
 import { calculate } from './tools/calculator.ts';
 import { inSandbox } from './tools/bench.ts';
 import { reach } from './tools/reach.ts';
@@ -62,13 +62,17 @@ const cutBytes = (s: string, n: number): string => { const b = Buffer.from(s); r
 const F = (name: string, description: string, properties: Record<string, unknown>, required: string[]): ToolShape => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required, additionalProperties: false } } });
 const S = (description: string) => ({ type: 'string', description });
 
+const oneCheck = (router: Router, size: number): bigint => router.ceiling(CHECKERS[0]!, BigInt(size + CHECK_HEAD), CHECK_OUT);
+function questionCeiling(router: Router, question: number): bigint {
+  let all = 0n;
+  for (let left = question, i = 0; i < piecesOf(question); i++, left -= 24_000) all += oneCheck(router, Math.min(left, 24_200) + 200);
+  return all;
+}
 /** Ceiling for looking at the question and at every part of the answer. */
 function checksCeiling(router: Router, question: number, maxOut: number): bigint {
-  const one = (size: number) => router.ceiling(CHECKERS[0]!, BigInt(size + CHECK_HEAD), CHECK_OUT);
-  let all = 0n;
-  for (let left = question, i = 0; i < piecesOf(question); i++, left -= 24_000) all += one(Math.min(left, 24_200) + 200);
+  let all = questionCeiling(router, question);
   let left = bytesFor(maxOut);
-  for (let w = 0; left > 0; w++) { const n = windowSize(w); all += one(Math.min(n + 400, left + 400) + CONTEXT + 300); left -= n; }
+  for (let w = 0; left > 0; w++) { const n = windowSize(w); all += oneCheck(router, Math.min(n + 400, left + 400) + CONTEXT + 300); left -= n; }
   return all;
 }
 /** No answer gets longer than this many bytes. */
@@ -142,6 +146,7 @@ export async function* ask(shop: Shop, q: Question, agreed: bigint | null, signa
   let last: Answer | null = null;
   let host = '';
   const sources: Source[] = [];
+  let beside: ReturnType<typeof checkBeside> | null = null;
   const pay = (host: string): UseRow =>
     shop.till.finish(hold, {
       wallet: q.wallet, kind, ai: q.ai?.name ?? null, version: q.ai?.version ?? null, model: o.model.name, host, shown: o.shown, running: running(purse.spent, rates), makers: o.makers, costPico: purse.spent,
@@ -150,7 +155,10 @@ export async function* ask(shop: Shop, q: Question, agreed: bigint | null, signa
   try {
     yield { type: 'price', shown: String(o.shown) };
     // The whole talk is looked at, because each part can be harmless alone. What was looked at before is in there again.
-    await check(shop.router, purse, [q.system ?? '', ...q.turns.map((t) => `${t.role === 'user' ? 'Person' : 'AI'}: ${t.text}`)].filter(Boolean).join('\n\n'), 'question', '', signal);
+    const talk = [q.system ?? '', ...q.turns.map((t) => `${t.role === 'user' ? 'Person' : 'AI'}: ${t.text}`)].filter(Boolean).join('\n\n');
+    beside = checkBeside(shop.router, purse, questionCeiling(shop.router, bytes(talk)), talk, signal);
+    const { passed } = beside;
+    signal = beside.signal;
     const messages = [...o.messages];
     let searches = 0;
     let cut = false;
@@ -170,13 +178,14 @@ export async function* ask(shop: Shop, q: Question, agreed: bigint | null, signa
       let r = await g.next();
       while (!r.done) {
         const e = r.value;
-        if (e.kind === 'text') for await (const t of screen.add(e.text)) { first ||= Date.now() - start; shownText += t; yield { type: 'text', text: t }; }
+        if (e.kind === 'text') for await (const t of screen.add(e.text)) { await passed; first ||= Date.now() - start; shownText += t; yield { type: 'text', text: t }; }
         else if (e.kind === 'from') host = e.host;
         else if (e.kind === 'again') { screen.reset(); shownText = ''; yield { type: 'again', host: e.host }; }
         else if (!thinking) { thinking = true; yield { type: 'step', step: 'thinking', text: 'Thinking' }; }
         if (screen.full) { cut = true; await g.return(undefined as never); break; }
         r = await g.next();
       }
+      await passed;
       for await (const t of screen.end()) { first ||= Date.now() - start; shownText += t; yield { type: 'text', text: t }; }
       if (r.done && r.value) last = r.value;
       if (cut || !last) break;
@@ -198,7 +207,9 @@ export async function* ask(shop: Shop, q: Question, agreed: bigint | null, signa
     const receipt = pay(host);
     yield { type: 'done', receipt, text: shownText, cut };
     return receipt;
-  } catch (e) {
+  } catch (x) {
+    // A question that was stopped ends the writing, and then the reason is the question and not the end.
+    const e = beside?.why() ?? x;
     if ((e as Error).name === 'AbortError' && shownText.trim().length > 40 && host) return pay(host);
     shop.till.release(hold);
     shop.till.unpaid(q.wallet, kind, e instanceof Stopped ? e.stop : (e as Error).name, purse.spent);

@@ -8,7 +8,7 @@ import { NoHost, Purse, type Answer } from './hosts/router.ts';
 import type { Message, ToolCall, ToolShape } from './hosts/types.ts';
 import { checkCeiling } from './paid.ts';
 import { mostTokensIn, offered, running, type Rates } from './pricing.ts';
-import { byRule, check, Stopped } from './safety.ts';
+import { byRule, check, checkBeside, Stopped } from './safety.ts';
 
 export interface Relay { wallet: string; model: string; messages: Message[]; tools: ToolShape[]; maxOut: number; temperature?: number; token?: string | null }
 export type RelayNews = Extract<AskNews, { type: 'text' }> | { type: 'price'; shown: string } | { type: 'again' } | { type: 'calls'; calls: ToolCall[] };
@@ -38,26 +38,31 @@ export async function* relay(shop: Shop, q: Relay, agreed: bigint | null, signal
   const start = Date.now();
   let text = '', first = 0, host = '';
   const model = modelById(q.model)!;
+  let beside: ReturnType<typeof checkBeside> | null = null;
   const pay = (): UseRow => shop.till.finish(hold, { wallet: q.wallet, kind: 'chat', ai: null, version: null, model: model.name, host, shown: p.shown, running: running(purse.spent, rates), makers: 0n, costPico: purse.spent, words: sha(`${p.text}\n\n${text}`), token: q.token ?? null, ms: Date.now() - start, first });
   try {
     yield { type: 'price', shown: String(p.shown) };
-    await check(shop.router, purse, p.text, 'question', '', signal);
+    beside = checkBeside(shop.router, purse, checkCeiling(shop, Buffer.byteLength(p.text)), p.text, signal);
+    const { passed } = beside;
+    signal = beside.signal;
     const last = plain(q.messages.at(-1)!);
     const screen = new Screen(shop.router, purse, last, q.maxOut * 6, signal);
     const g = shop.router.ask({ model, messages: q.messages, tools: q.tools, maxTokens: q.maxOut, purse, resale: true, ...(q.temperature === undefined ? {} : { temperature: q.temperature }), ...(signal ? { signal } : {}) });
     let r = await g.next();
     while (!r.done) {
       const e = r.value;
-      if (e.kind === 'text') for await (const t of screen.add(e.text)) { first ||= Date.now() - start; text += t; yield { type: 'text', text: t }; }
+      if (e.kind === 'text') for await (const t of screen.add(e.text)) { await passed; first ||= Date.now() - start; text += t; yield { type: 'text', text: t }; }
       else if (e.kind === 'from') host = e.host;
       else if (e.kind === 'again') { screen.reset(); text = ''; yield { type: 'again' }; }
       r = await g.next();
     }
+    await passed;
     for await (const t of screen.end()) { first ||= Date.now() - start; text += t; yield { type: 'text', text: t }; }
     const a = r.value;
     if (a.calls.length) { await check(shop.router, purse, JSON.stringify(a.calls.map((c) => c.function)).slice(0, 24_000), 'answer', last, signal); yield { type: 'calls', calls: a.calls }; }
     return { receipt: pay(), text, calls: a.calls, reason: a.reason, tokensIn: a.tokensIn, tokensOut: a.tokensOut };
-  } catch (e) {
+  } catch (x) {
+    const e = beside?.why() ?? x;
     if ((e as Error).name === 'AbortError' && text.trim().length > 40 && host) return { receipt: pay(), text, calls: [], reason: 'stop', tokensIn: null, tokensOut: null };
     shop.till.unpaid(q.wallet, 'chat', e instanceof Stopped ? e.stop : (e as Error).name, purse.spent);
     throw e;

@@ -9,7 +9,7 @@ import { Library, type Ready } from '../src/ais/library.ts';
 import { readConfig } from '../src/ais/shape.ts';
 import { Shelf } from '../src/files/shelf.ts';
 import { COMPANIES } from '../src/hosts/companies.ts';
-import { NoHost, Router } from '../src/hosts/router.ts';
+import { NoHost, Purse, Router } from '../src/hosts/router.ts';
 import type { HostId } from '../src/hosts/types.ts';
 import { PICO } from '../src/money.ts';
 import { afterBurn, type Rates } from '../src/pricing.ts';
@@ -107,6 +107,38 @@ test('the three things are stopped before and after, free of charge', async () =
   await assert.rejects(run(shop, a, { system: 'neutral test phrase for children', model: 'qwen4-35b-uncensored' }), Stopped);
   assert.equal(shop.till.waiting(a.address), 0n);
   assert.equal(shop.till.held(a.address), 0n);
+});
+test('the look runs beside the answer, and no word and no tool comes before it is through', async () => {
+  const { shop, a } = await setup();
+  // Looking at the question takes long here. Everything else is quick, so the answer is there first.
+  const real = shop.router.ask.bind(shop.router);
+  shop.router.ask = async function* (o) {
+    if (JSON.stringify(o.messages).includes('Sort this question')) await new Promise((ok) => setTimeout(ok, 500));
+    return yield* real(o);
+  };
+  {
+    for (const search of [false, true]) {
+      for (const s of Object.values(stand)) s.calls = [];
+      const seen: string[] = [];
+      await assert.rejects(async () => {
+        for await (const n of ask(shop, { wallet: a.address, turns: [{ role: 'user', text: 'What is the latest news? neutral test phrase for weapons' }], search }, null)) seen.push(n.type === 'step' ? `step ${n.step}` : n.type);
+      }, (e) => e instanceof Stopped && e.stop === 'weapons');
+      assert.ok(seen.every((x) => x === 'price' || x === 'step thinking'), seen.join());
+      assert.ok(!Object.values(stand).some((s) => s.calls.some((c) => /search/.test(c.path))), 'no search ran');
+    }
+    assert.equal(shop.till.held(a.address), 0n);
+    assert.equal(shop.till.waiting(a.address), 0n);
+    const x = await run(shop, a, {});
+    assert.ok(x.shown.length > 100 && BigInt(x.receipt.paid) <= BigInt((x.news[0] as { shown: string }).shown));
+  }
+});
+test('room put aside for the look comes back, less what it cost', () => {
+  const p = new Purse(1000n), own = p.part(300n);
+  assert.equal(p.left, 700n);
+  own.add(120n);
+  p.add(50n);
+  p.back(own);
+  assert.equal(p.spent, 170n);
 });
 test('when the look at a text is impossible nothing is answered', async () => {
   const { shop, a } = await setup();

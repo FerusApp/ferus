@@ -90,4 +90,16 @@ export async function check(router: Router, purse: Purse, text: string, what: 'q
     throw new Error('The check did not give a clear answer. Please try again.');
   }
 }
+/**
+ * The question is looked at while the answer is already being written, so nobody waits for one after the other. Nothing of the
+ * answer may be shown and no tool may run before `passed` is through. A question that is stopped ends the writing at once.
+ */
+export function checkBeside(router: Router, purse: Purse, room: bigint, text: string, signal?: AbortSignal): { passed: Promise<void>; signal: AbortSignal; why: () => unknown } {
+  const end = new AbortController();
+  const own = purse.part(room < purse.left ? room : purse.left);
+  let why: unknown = null;
+  const passed = check(router, own, text, 'question', '', signal).catch((e: unknown) => { why = e; end.abort(); throw e; }).finally(() => purse.back(own));
+  passed.catch(() => {});
+  return { passed, signal: signal ? AbortSignal.any([signal, end.signal]) : end.signal, why: () => why };
+}
 export const piecesOf = (length: number): number => Math.max(1, Math.ceil(length / CUT));
