@@ -1,5 +1,25 @@
 [
   {
+    "slug": "stop-renting-ai",
+    "at": "2026-12-26T20:00:00Z",
+    "title": "Stop renting AI by the month",
+    "text": [
+      "Most AI costs you a subscription whether you use it or not. On Ferus you pay for the answer and nothing else. One of our own questions today cost 0.0023 USDC. That's less than a quarter of a cent, and we saw the most it could cost before we asked.",
+      "No monthly bill, no account and no lecture. Just uncensored AI on Solana that you pay from your own wallet, one question at a time.",
+      "Your money should work the way you do. Only when there's something to do."
+    ],
+    "link": {
+      "to": "/app/chat",
+      "says": "Start asking"
+    },
+    "picture": {
+      "file": "stop-renting.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "The words Stop renting AI, beside a receipt for one answer. Paid 0.0023 USDC, shown before asking 0.0076 at most, no subscription."
+    }
+  },
+  {
     "slug": "straight-answers",
     "at": "2026-12-26T19:37:00Z",
     "title": "Ask Ferus a hard question and it won't go soft on you",
