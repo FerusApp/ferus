@@ -56,7 +56,7 @@ export class Engine {
     this.line = new Line(settings.atOnce);
     this.perks = new PerkDesk(this.till, settings.perks);
     this.places = settings.examModels ? new Places(this.db, this.router) : null;
-    this.keeper = settings.keeper ? new Keeper(this.db, this.till, signerFromSecret(settings.keeper.secret), o.swap ?? swapRouter(settings.keeper.swap)) : null;
+    this.keeper = settings.keeper ? new Keeper(this.db, this.till, signerFromSecret(settings.keeper.secret), o.swap ?? swapRouter(settings.keeper.swap), { table: settings.keeper.table }) : null;
   }
   /** What went wrong lately, for the log and the status page. Never holds what people asked. */
   trouble = (what: string, e: unknown): void => {

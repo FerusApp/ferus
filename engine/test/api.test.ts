@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { concat, signTransaction, TOKEN, TOKEN_2022, u64, u8, type Signer } from 'ferus-sdk/chain';
+import { addressBytes, concat, derive, signTransaction, SYSTEM, TOKEN, TOKEN_2022, u64, u8, type Signer } from 'ferus-sdk/chain';
 import { USDC, World } from '../../program/tests/world.ts';
 import { Line } from '../src/line.ts';
-import { readSwap, type Swapper } from '../src/keeper.ts';
+import { readSwap, readTable, type Swapper } from '../src/keeper.ts';
 import { bench } from '../src/tools/bench.ts';
 import { down, stand, up } from './stand.ts';
 import { engine, SITE } from './whole.ts';
@@ -242,11 +242,15 @@ test('jobs, plans and bounties over the API', async () => {
 test('the keeper buys and burns in one step, and the supply drops', async () => {
   const setup = async (cheat: boolean) => {
     const world: { w?: World } = {};
+    const rooms: (number | undefined)[] = [];
     const swap: Swapper = async (x) => {
       const w = world.w!;
+      rooms.push(x.room);
+      // The best price goes a long way round: too many accounts for one transaction, until less room is asked for.
+      const long = { program: TOKEN, accounts: Array.from({ length: 40 }, (_, i) => ({ address: derive(TOKEN, u8(i)) })), data: u8(0) };
       const mintTo = (n: bigint) => ({ program: TOKEN_2022, accounts: [{ address: x.token, writable: true }, { address: x.to, writable: true }, { address: w.owner.address, signer: true }], data: concat(u8(7), u64(n)) });
       const pay = { program: TOKEN, accounts: [{ address: w.usdcOf(x.wallet), writable: true }, { address: w.usdcOf(w.owner.address), writable: true }, { address: x.wallet, signer: true }], data: concat(u8(3), u64(x.amount)) };
-      return { instructions: [pay, mintTo(cheat ? 5n : x.amount * 40n)], tables: {}, least: x.amount * 39n, signers: [w.owner] };
+      return { instructions: [...(x.room && x.room <= 1000 ? [] : [long]), pay, mintTo(cheat ? 5n : x.amount * 40n)], tables: {}, least: x.amount * 39n, signers: [w.owner] };
     };
     const { signerFromSecret } = await import('ferus-sdk/chain');
     const secret = new Uint8Array(32).fill(7);
@@ -258,7 +262,7 @@ test('the keeper buys and burns in one step, and the supply drops', async () => 
     const p = await x.person();
     for (let i = 0; i < 4; i++) await x.call('POST', '/api/ask', { ...Q(), search: true }, p.t);
     await x.e.till.settle('all');
-    return { ...x, k, p };
+    return { ...x, k, p, rooms };
   };
   const a = await setup(false);
   Object.defineProperty(a.e.keeper!, 'least', { value: 1n });
@@ -273,6 +277,7 @@ test('the keeper buys and burns in one step, and the supply drops', async () => 
   const r = await a.e.keeper!.round();
   assert.ok(typeof r === 'object', String(r));
   assert.equal(r.usdc, pot);
+  assert.deepEqual(a.rooms, [undefined, 1100, 1000], 'it takes the first way that fits');
   // The stand-in market makes new tokens first, so what is left over is exactly what was there before.
   assert.equal(a.w.supply(a.w.ferus), supply);
   assert.equal(a.w.pots().burnedTokens, pot * 40n);
@@ -295,6 +300,14 @@ test('the keeper buys and burns in one step, and the supply drops', async () => 
   await assert.rejects(b.e.keeper!.round());
   assert.equal(b.w.tokenAmount(b.w.p.burnPot), before);
   await b.end();
+});
+test('the table of the keeper is read only when it is a table', async () => {
+  const list = [TOKEN, TOKEN_2022, SYSTEM], data = concat(new Uint8Array(56), ...list.map(addressBytes));
+  const from = (owner: string, d = data) => ({ account: async () => ({ owner, data: d, lamports: 1n, executable: false }) }) as unknown as Parameters<typeof readTable>[0];
+  const TABLES = 'AddressLookupTab1e1111111111111111111111111';
+  assert.deepEqual(await readTable(from(TABLES), 'x'), list);
+  await assert.rejects(readTable(from(TOKEN), 'x'), /cannot be read/);
+  await assert.rejects(readTable(from(TABLES, data.slice(0, 70)), 'x'), /cannot be read/);
 });
 test('a swap from outside may only do what a swap does', () => {
   const ix = (programId: string, pubkey = 'me', isSigner = false) => ({ programId, accounts: [{ pubkey, isSigner, isWritable: true }], data: 'AA==' });

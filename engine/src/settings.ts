@@ -27,7 +27,7 @@ export interface Settings {
   settleEvery: number;
   /** A place has to pass the short exam before it is offered. */
   examModels: boolean;
-  keeper: { secret: Uint8Array; swap: string } | null;
+  keeper: { secret: Uint8Array; swap: string; table?: string | null } | null;
   /** Amounts of $FERUS for the perks. Null: there are none and no page speaks of them. */
   perks: { front: bigint; side: bigint; room: bigint } | null;
   /** How many answers are written at the same time. */
@@ -77,7 +77,7 @@ export function readSettings(env: NodeJS.ProcessEnv = process.env): Settings {
     margin: whole(env, 'MARGIN', 0n, 100_000n), perUse: whole(env, 'PER_USE', 0n, 1_000_000n), reserve: whole(env, 'RESERVE', 0n, 10_000n), ...open,
     hosts, local, localServices: local ? (env.LOCAL_SERVICES ?? '').split(',').map((x) => x.trim()).filter(Boolean) : [],
     settleEvery: Number(env.SETTLE_EVERY ?? 600), examModels: env.EXAM_MODELS !== '0',
-    keeper: env.KEEPER_WALLET?.trim() ? { secret: secretOf(env.KEEPER_WALLET), swap: need(env, 'KEEPER_SWAP') } : null,
+    keeper: env.KEEPER_WALLET?.trim() ? { secret: secretOf(env.KEEPER_WALLET), swap: need(env, 'KEEPER_SWAP'), table: env.KEEPER_TABLE?.trim() || null } : null,
     perks: ((p) => (p.every(Boolean) ? { front: BigInt(p[0]!), side: BigInt(p[1]!), room: BigInt(p[2]!) } : null))([env.PERK_FRONT, env.PERK_SIDE, env.PERK_ROOM].map((x) => x?.trim())),
     atOnce: Number(env.AT_ONCE ?? 200), jobsAtOnce: Number(env.JOBS_AT_ONCE ?? 4), proxies: Number(env.PROXIES ?? 0),
     priority: BigInt(env.PRIORITY_FEE ?? '10000'), off: (env.AIS_OFF ?? '').split(',').map((x) => x.trim()).filter(Boolean),
