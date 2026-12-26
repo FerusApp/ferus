@@ -157,7 +157,8 @@ test('files of somebody else do not exist, pictures need a model that sees', asy
   const f = await shelf.add(b.address, 'mine.txt', new TextEncoder().encode('private notes about the rent'), false);
   await assert.rejects(run(shop, a, { files: [f.id] }), /not there/);
   const p = await shelf.add(a.address, 'x.png', new Uint8Array(png(64, 64)), false);
-  await assert.rejects(run(shop, a, { files: [p.id] }), /cannot look at pictures/);
+  await assert.rejects(run(shop, a, { files: [p.id], model: 'qwen4-35b-uncensored' }), /cannot look at pictures/);
+  assert.match((await run(shop, a, { files: [p.id], text: 'What do you see here?' })).shown, /picture/);
   assert.match((await run(shop, a, { files: [p.id], model: 'qwen3.8-27b-uncensored', text: 'What do you see here?' })).shown, /picture/);
 });
 test('a big file is read by the pieces that fit, and the price stays small', async () => {

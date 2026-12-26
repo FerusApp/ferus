@@ -88,7 +88,7 @@ test('pictures, voices and what is refused', async () => {
   const w = new Uint8Array(tone(40));
   assert.ok(wavSeconds(w) >= 1);
   assert.match((await listen(shop, a.address, w, null)).value, /plan/);
-  assert.ok((await speak(shop, a.address, 'Hello there', 'af_heart', null)).value.bytes.length > 100);
+  assert.ok((await speak(shop, a.address, 'Hello there', 'af_bella', null)).value.bytes.length > 100);
   await assert.rejects(async () => listen(shop, a.address, new Uint8Array(5000), null), /WAV/);
   assert.equal(shop.till.held(a.address), 0n);
 });

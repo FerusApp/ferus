@@ -153,7 +153,7 @@ test('pictures, voice out, voice in and search work, with a second company behin
       r.now = () => now;
       const pic = await r.one(PICTURES[0]!.homes, 1n, p(), (h, model) => h.picture?.({ model, prompt: 'a horse in the mist', shape: 'wide' }));
       assert.equal(pic.value.type, 'image/png');
-      assert.ok((await r.one(SPEAKER.homes, 1n, p(), (h, model) => h.speak?.({ model, text: 'Hello there', voice: 'af_heart' }))).value.bytes.length > 100);
+      assert.ok((await r.one(SPEAKER.homes, 1n, p(), (h, model) => h.speak?.({ model, text: 'Hello there', voice: 'af_bella' }))).value.bytes.length > 100);
       assert.match((await r.one(LISTENER.homes, 3n, p(), (h, model) => h.listen?.({ model, bytes: new Uint8Array(400), type: 'audio/webm' }))).value, /plan/);
       const s = await r.one(SEARCHER.homes, 1n, p(), (h) => h.search?.({ query: 'wild horses', count: 3 }));
       assert.equal(s.value.length, 3);

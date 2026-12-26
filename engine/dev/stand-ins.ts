@@ -7,7 +7,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { deflateSync } from 'node:zlib';
 import type { HostId, Message } from '../src/hosts/types.ts';
-import { CHECKERS, MODELS } from '../src/hosts/catalog.ts';
+import { CHECKERS, LOOKERS, MODELS } from '../src/hosts/catalog.ts';
 import { think } from './brain.ts';
 
 export type Kind = 'none' | 'down' | 'slow' | 'half' | 'busy' | 'empty' | 'lies' | 'other-model' | 'account' | 'refuse' | 'no-usage' | 'stall' | 'garbage' | 'gone';
@@ -78,7 +78,7 @@ export class StandIn {
 
   #models(s: ServerResponse): void {
     const gone = this.trouble.kind === 'gone' ? this.trouble.model : undefined;
-    const mine = [...MODELS, ...CHECKERS].flatMap((m) => m.homes.filter((h) => h.host === this.id && h.model !== gone).map((h) => ({ m, h })));
+    const mine = [...MODELS, ...CHECKERS, ...LOOKERS].flatMap((m) => m.homes.filter((h) => h.host === this.id && h.model !== gone).map((h) => ({ m, h })));
     const d = (pico: bigint) => (Number(pico) * this.priceTimes) / 1e6;
     json(s, {
       object: 'list',
@@ -94,7 +94,7 @@ export class StandIn {
 
   async #chat(body: any, s: ServerResponse): Promise<void> {
     const model = String(body.model);
-    const known = [...MODELS, ...CHECKERS].some((m) => m.homes.some((h) => h.host === this.id && h.model === model));
+    const known = [...MODELS, ...CHECKERS, ...LOOKERS].some((m) => m.homes.some((h) => h.host === this.id && h.model === model));
     if (!known) return this.#error(s, 404, `Model ${model} not found`, 'model_not_found');
     if (!Array.isArray(body.messages) || !body.messages.length) return this.#error(s, 400, 'messages is required');
     const kind = this.#take(model);

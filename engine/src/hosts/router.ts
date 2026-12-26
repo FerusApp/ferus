@@ -1,7 +1,7 @@
 /** Finds a place for every call: cheapest good one first, another one when it fails, and never above the money that was agreed. */
 import { callCeiling, callCost, mostTokensIn, roomForTries } from '../pricing.ts';
 import { dollarsToPico } from '../money.ts';
-import { CHECKERS, MODELS, type FlatHome, type Home, type Model } from './catalog.ts';
+import { CHECKERS, LOOKERS, MODELS, type FlatHome, type Home, type Model } from './catalog.ts';
 import { HostError, type ChatEnd, type Host, type HostId, type Message, type ToolShape, type Trouble } from './types.ts';
 
 /** Adds up what a use costs while it happens. Nothing may start that could end above the ceiling. */
@@ -72,7 +72,7 @@ export class Router {
 
   /** Reads the public lists again. A price more than four times the known one is not believed and the place is left out. */
   async refresh(): Promise<{ host: HostId; ok: boolean; changed: number }[]> {
-    const wanted = [...MODELS, ...CHECKERS].flatMap((m) => m.homes);
+    const wanted = [...MODELS, ...CHECKERS, ...LOOKERS].flatMap((m) => m.homes);
     return Promise.all(
       [...this.hosts.values()].map(async (h) => {
         try {

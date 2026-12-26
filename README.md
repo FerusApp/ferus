@@ -76,11 +76,11 @@ curl https://ferus.app/v1/chat/completions \
 
 | Model | Hosts | Reads pictures |
 | :-- | :-- | :-- |
-| GLM 5.3 Flash Uncensored | Venice, NanoGPT, Chutes | |
-| DeepSeek V4.1 Flash Uncensored | Venice, RedPill, NanoGPT, Chutes | |
+| GLM 5.3 Flash Uncensored | Venice, NanoGPT, Chutes | yes |
+| DeepSeek V4.1 Flash Uncensored | Venice, RedPill, NanoGPT, Chutes | yes |
 | Qwen4 35B Uncensored | RedPill, NanoGPT | |
-| Qwen3.8 27B Uncensored | RedPill, Chutes | yes |
-| Gemma 4 26B Uncensored | RedPill, NanoGPT | yes |
+| Qwen3.8 27B Uncensored | RedPill, NanoGPT, Chutes | yes |
+| Gemma 4 26B Uncensored | RedPill, NanoGPT | |
 | Venice Uncensored 1.2 | Venice | |
 
 Prices are read again from the hosts while the engine runs. A model a host dropped is left out and a price that jumps wildly is not believed. The list lives in [`engine/src/hosts/catalog.ts`](engine/src/hosts/catalog.ts).
@@ -148,7 +148,7 @@ The program is 35 instructions in Rust without a framework, about 107 KB, with o
 | strangers' code, files and addresses find nothing inside to hold on to | [`tools.test.ts`](engine/test/tools.test.ts) |
 | no simulated use costs more than was shown | [`pricing.test.ts`](engine/test/pricing.test.ts) |
 
-228 tests in all. Every code sample of the documentation is run by [`samples.test.ts`](tests/samples.test.ts), with the text the page shows.
+229 tests in all. Every code sample of the documentation is run by [`samples.test.ts`](tests/samples.test.ts), with the text the page shows.
 
 ## Who can do what
 

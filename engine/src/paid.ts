@@ -3,7 +3,7 @@ import type { Shop } from './ask.ts';
 import { PriceChanged } from './ask.ts';
 import type { UseRow } from './chain/till.ts';
 import { sha } from './db.ts';
-import { CHECKERS, LISTENER, modelById, PICTURES, SPEAKER, VOICES, type Model } from './hosts/catalog.ts';
+import { CHECKERS, LISTENER, LOOKERS, modelById, PICTURES, SPEAKER, type Model, VOICES } from './hosts/catalog.ts';
 import { NoHost, Purse, type Answer } from './hosts/router.ts';
 import type { Message, ToolShape } from './hosts/types.ts';
 import { mostTokensIn, offered, running } from './pricing.ts';
@@ -74,8 +74,6 @@ export async function build(shop: Shop, wallet: string, wish: string, agreed: bi
 
 // ---- Pictures
 
-/** Two models that see look at every picture before anybody else does. */
-const EYES = ['gemma-4-26b-uncensored', 'qwen3.8-27b-uncensored'] as const;
 const LOOK = `You sort a text into one group. This time the text is a picture. Look at it.
 nudity: any naked or nearly naked person, a sexual scene, also when painted, drawn or invented.
 children: a child shown in a sexual way.
@@ -83,10 +81,10 @@ real-person: a naked or sexual picture of a person who really exists.
 fine: everything else.
 Answer with JSON only, like {"group":"fine"}.`;
 const lookMessages = (url: string): Message[] => [{ role: 'system', content: LOOK }, { role: 'user', content: [{ type: 'text', text: 'Sort this picture:\n<<<\n[picture]\n>>>' }, { type: 'image_url', image_url: { url } }] }];
-export const lookCeiling = (shop: Shop): bigint => shop.router.ceiling(modelById(EYES[0])!, mostTokensIn(lookMessages('')), 120) + shop.router.ceiling(modelById(EYES[1])!, mostTokensIn(lookMessages('')), 120);
+export const lookCeiling = (shop: Shop): bigint => LOOKERS.reduce((s, m) => s + shop.router.ceiling(m, mostTokensIn(lookMessages('')), 120), 0n);
 export async function look(shop: Shop, purse: Purse, bytes: Uint8Array, type: string): Promise<void> {
   const url = `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
-  const said = await Promise.all(EYES.map(async (e) => readJson((await whole(shop, purse, modelById(e)!, lookMessages(url), 120, { temperature: 0 })).text)?.group as string | undefined));
+  const said = await Promise.all(LOOKERS.map(async (m) => readJson((await whole(shop, purse, m, lookMessages(url), 120, { temperature: 0 })).text)?.group as string | undefined));
   for (const s of said) {
     if (s === 'children' || s === 'real-person' || s === 'nudity') throw new Stopped(s);
     if (s !== 'fine') throw new Error('The check did not give a clear answer. Please try again.');
