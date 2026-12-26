@@ -31,6 +31,10 @@ const config: NextConfig = {
       fallback: [],
     };
   },
+  // A short address for the channel, for places where its own link cannot be pressed.
+  async redirects() {
+    return [{ source: '/telegram', destination: 'https://t.me/FerusUpdates', permanent: false }];
+  },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'referrer-policy', value: 'strict-origin-when-cross-origin' },
