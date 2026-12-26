@@ -635,7 +635,7 @@ p{text-wrap:pretty}
   <div class="shade"></div>
   <div class="melt"></div>
   <div class="copy" id="copy">
-    <!-- latest --><a class="latest" href="/updates"><img src="/updates/scam-warning-small.jpg" width="64" height="36" alt=""><span class="lt">Latest post</span><b>Ferus now warns you about scams in full</b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a><!-- /latest -->
+    <a class="latest" href="/updates"><img src="/updates/scam-warning-small.jpg" width="64" height="36" alt=""><span class="lt">Latest post</span><b>Ferus now warns you about scams in full</b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
     <h1><span class="l"><span>A wilder kind</span></span><span class="l"><span>of intelligence.</span></span></h1>
     <p>Uncensored AI on Solana that answers you straight. Ask a question, hand over a whole job, or describe your own AI without code and get paid in USDC each time somebody uses it.</p>
     <div class="cta">
@@ -1185,6 +1185,10 @@ p{text-wrap:pretty}
   var top=$('#hero'); seen(top,function(v){top.classList.toggle('paused',!v)},0);
   var closing=$('#start'); seen(closing,function(v){closing.classList.toggle('paused',!v)},0);
 })();
+</script>
+<script>
+/* the line about the latest post */
+fetch('/updates/latest.json').then(function(r){return r.json()}).then(function(p){var a=document.querySelector('.latest');if(!p||!a)return;a.querySelector('b').textContent=p.title;var i=a.querySelector('img');if(i.getAttribute('src')!==p.picture)i.src=p.picture}).catch(function(){});
 </script>
 </body>
 </html>

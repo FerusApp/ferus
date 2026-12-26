@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 
 const engine = process.env.ENGINE ?? 'http://127.0.0.1:8921';
+const updates = process.env.UPDATES ?? 'http://127.0.0.1:8930';
 const pages = ['use', 'make', 'earn', 'workers', 'tested', 'build', 'token'];
 
 const config: NextConfig = {
@@ -19,8 +20,8 @@ const config: NextConfig = {
       beforeFiles: [
         { source: '/', destination: '/index.html' },
         ...pages.map((p) => ({ source: `/${p}`, destination: `/${p}.html` })),
-        { source: '/updates', destination: '/updates/index.html' },
-        { source: '/updates/:slug([a-z0-9-]+)', destination: '/updates/:slug.html' },
+        { source: '/updates', destination: `${updates}/updates` },
+        { source: '/updates/:path*', destination: `${updates}/updates/:path*` },
         { source: '/api/:path*', destination: `${engine}/api/:path*` },
         { source: '/v1/:path*', destination: `${engine}/v1/:path*` },
         { source: '/box/:path*', destination: `${engine}/box/:path*` },

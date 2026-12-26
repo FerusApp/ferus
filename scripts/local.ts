@@ -68,6 +68,7 @@ try {
   if (!has('--no-site')) {
     const web = join(root, 'web');
     if (!has('--dev') && !existsSync(join(web, '.next', 'BUILD_ID'))) { console.log('Run "npm run build" first, or start with --dev.'); await end(1); }
+    run('The updates page', process.execPath, [join(root, 'updates', 'server.ts')], root, { PORT: '8930', DATA_DIR: join(LOCAL_DIR, 'updates'), SITE, UPDATES_TOKEN: 'local' });
     run('The site', join(root, 'node_modules', '.bin', 'next'), [has('--dev') ? 'dev' : 'start', '-p', '3400'], web, { ENGINE: 'http://127.0.0.1:8921' });
     await answers(SITE);
   }

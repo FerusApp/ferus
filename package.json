@@ -19,6 +19,6 @@
   "scripts": {
     "local": "node --conditions=source scripts/local.ts",
     "build": "npm run build -w ferus-sdk -w ferus-mcp -w ferus-chatbox && npm run build -w ferus-web",
-    "test": "node --conditions=source --test 'tests/*.test.ts' 'program/tests/*.test.ts' && npm test -w ferus-engine"
+    "test": "node --conditions=source --test 'tests/*.test.ts' 'program/tests/*.test.ts' 'updates/test/*.test.ts' && npm test -w ferus-engine"
   }
 }

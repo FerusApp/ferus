@@ -3,8 +3,10 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 # Where the pages send /api, /v1 and /box. It is written into the build.
 ARG ENGINE
+# Where they send /updates.
+ARG UPDATES
 ARG NOINDEX
-ENV ENGINE=$ENGINE NOINDEX=$NOINDEX NEXT_TELEMETRY_DISABLED=1
+ENV ENGINE=$ENGINE UPDATES=$UPDATES NOINDEX=$NOINDEX NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/sdk/package.json packages/sdk/
 COPY packages/mcp/package.json packages/mcp/

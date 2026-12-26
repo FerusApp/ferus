@@ -1,0 +1,8 @@
+{
+  "name": "ferus-updates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The updates page of ferus.app. Shows a post when its time has come and sends it to the channel.",
+  "scripts": { "start": "node server.ts", "test": "node --test test/*.test.ts" }
+}

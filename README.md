@@ -192,6 +192,7 @@ engine/src/jobs     whole jobs, plans, bounties and their checks
 engine/src/exam     the test an AI passes before it is listed
 engine/src/tools    calculator, search, a sandbox for strangers' code
 web/                the website and the app
+updates/            the updates page, shows a post when its time has come and sends it to the channel
 packages/           ferus-sdk, ferus-mcp, ferus-chatbox
 docs/specs          payment, family tree, cheating, who sees what, never
 ```
