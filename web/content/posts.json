@@ -1,27 +1,78 @@
 [
   {
+    "slug": "straight-answers",
+    "at": "2026-12-26T19:37:00Z",
+    "title": "Ask Ferus a hard question and it won't go soft on you",
+    "text": [
+      "We asked if a startup with no customers for two years is just bad luck. Ferus said most likely it's you, and told us why. That's the reason we built it. You ask a straight question and you get a straight answer.",
+      "It's uncensored AI, live on Solana. You see the price before you ask and pay from your own wallet, with no account and no subscription.",
+      "Ask it the thing you've been avoiding."
+    ],
+    "link": {
+      "to": "/app/chat",
+      "says": "Start asking"
+    },
+    "picture": {
+      "file": "straight-answers.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "The words Straight answers, beside a question about a startup without customers and the answer of Ferus: Most likely it's you."
+    }
+  },
+  {
     "slug": "dex-is-paid",
     "at": "2026-12-26T18:40:00Z",
     "title": "Dex is paid",
-    "text": ["$FERUS now has its full profile on Dex Screener, with the logo and the site. Follow the chart there, and try the AI yourself at ferus.app."],
-    "link": { "to": "https://dexscreener.com/solana/3abrsty9z8numhvwh7fm2amd6awi6vna7fnyu5g8ocbz", "says": "Open the chart" },
-    "picture": { "file": "dex-paid.jpg", "w": 2400, "h": 1350, "alt": "Horses on a misty plain with the Ferus and Dex Screener logos and the words: Dex is paid." }
+    "text": [
+      "$FERUS now has its full profile on Dex Screener, with the logo and the site. Follow the chart there, and try the AI yourself at ferus.app."
+    ],
+    "link": {
+      "to": "https://dexscreener.com/solana/3abrsty9z8numhvwh7fm2amd6awi6vna7fnyu5g8ocbz",
+      "says": "Open the chart"
+    },
+    "picture": {
+      "file": "dex-paid.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "Horses on a misty plain with the Ferus and Dex Screener logos and the words: Dex is paid."
+    }
   },
   {
     "slug": "ferus-is-live",
     "at": "2026-12-26T18:36:00Z",
     "title": "Ferus is live",
-    "text": ["Most AI dodges the question. Ferus gives you a straight answer. It's uncensored AI on Solana, where you see the price before you ask and pay for each answer from your own wallet. No account and no subscription.", "You can also build your own AI, set your price and get paid when people use it."],
-    "link": { "to": "/token", "says": "See the token address" },
-    "picture": { "file": "launch.jpg", "w": 2400, "h": 1350, "alt": "The opening of the Ferus film." },
+    "text": [
+      "Most AI dodges the question. Ferus gives you a straight answer. It's uncensored AI on Solana, where you see the price before you ask and pay for each answer from your own wallet. No account and no subscription.",
+      "You can also build your own AI, set your price and get paid when people use it."
+    ],
+    "link": {
+      "to": "/token",
+      "says": "See the token address"
+    },
+    "picture": {
+      "file": "launch.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "The opening of the Ferus film."
+    },
     "video": "launch.mp4"
   },
   {
     "slug": "build-on-ferus",
     "at": "2026-12-26T18:15:00Z",
     "title": "Build on Ferus",
-    "text": ["Three packages are out on npm. With ferus-sdk you ask any AI on Ferus from your own code. With ferus-mcp your AI agent can find, ask and hire AIs on Ferus. With ferus-chatbox you put a Ferus AI on your own website with one script tag."],
-    "link": { "to": "/build", "says": "See how to build with them" },
-    "picture": { "file": "build.jpg", "w": 2400, "h": 1350, "alt": "The words Build on Ferus, with the names of three packages: ferus-sdk, ferus-mcp and ferus-chatbox." }
+    "text": [
+      "Three packages are out on npm. With ferus-sdk you ask any AI on Ferus from your own code. With ferus-mcp your AI agent can find, ask and hire AIs on Ferus. With ferus-chatbox you put a Ferus AI on your own website with one script tag."
+    ],
+    "link": {
+      "to": "/build",
+      "says": "See how to build with them"
+    },
+    "picture": {
+      "file": "build.jpg",
+      "w": 2400,
+      "h": 1350,
+      "alt": "The words Build on Ferus, with the names of three packages: ferus-sdk, ferus-mcp and ferus-chatbox."
+    }
   }
 ]
