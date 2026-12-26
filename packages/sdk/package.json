@@ -1,0 +1,19 @@
+{
+  "name": "ferus-sdk",
+  "version": "0.1.0",
+  "description": "Ask any AI on Ferus from your own code. Pay per use in USDC on Solana.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/FerusApp/ferus.git", "directory": "packages/sdk" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "source": "./src/index.ts", "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./chain": { "source": "./src/chain/index.ts", "types": "./dist/chain/index.d.ts", "default": "./dist/chain/index.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p tsconfig.build.json", "test": "node --conditions=source --test 'test/*.test.ts'" },
+  "engines": { "node": ">=20" },
+  "keywords": ["ai", "solana", "usdc", "uncensored", "open models"],
+  "dependencies": { "@noble/curves": "^2.0.0", "@noble/hashes": "^2.0.0" }
+}

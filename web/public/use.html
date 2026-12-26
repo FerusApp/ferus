@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use. Ferus</title>
+<meta name="description" content="Ask open models that answer straight. Put several side by side, make pictures, talk, hand it files, search the web. Pay per use in USDC.">
+<script>
+(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('ferus-theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/ferus.css">
+<style>
+/* shared by this page's figures */
+h1{font-size:clamp(34px,3.75vw,60px);line-height:1.05;letter-spacing:-.026em}
+h1 .l{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+h1 .l>span{display:block;animation:rise 1.05s var(--ease) both}
+h1 .l:nth-child(1)>span{animation-delay:.3s}
+h1 .l:nth-child(2)>span{animation-delay:.42s}
+h1 .l:nth-child(3)>span{animation-delay:.54s}
+.sheet{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-theme="dark"] .sheet::before{mix-blend-mode:screen;opacity:.05}
+.sq{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--clay);flex:none}
+.dot{position:absolute;left:0;top:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--clay);border-radius:3px;opacity:0;pointer-events:none;z-index:4;box-shadow:0 0 0 5px color-mix(in srgb,var(--clay) 18%,transparent)}
+.ser{font-family:var(--serif);font-weight:400;letter-spacing:-.012em}
+.mist{position:absolute;left:0;width:200%;background-repeat:repeat-x;background-size:50% 100%;opacity:var(--mist-o);pointer-events:none}
+.m1{background-image:url(/mist-1.png);animation:drift 150s linear infinite}
+.m3{background-image:url(/mist-3.png);animation:drift 84s linear infinite}
+.head{max-width:860px}
+.head .lede,.own .lede,.more .lede,.hosts .lede{margin-top:24px}
+.head.mid{margin:0 auto;text-align:center}
+.head.mid .lede{margin-left:auto;margin-right:auto}
+.sec{padding:clamp(48px,6.4vh,62px) 0}
+main h2{font-size:clamp(31px,3.4vw,48px);line-height:1.1}
+.close h2{font-size:clamp(46px,6.6vw,100px);line-height:1.06}
+.swap{display:grid}
+.swap>span{grid-area:1/1;transition:opacity .6s ease,transform .8s var(--ease)}
+.trip{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.trip p{font-size:17px;line-height:1.5;color:var(--ink-2);padding:16px 6px 0;border-top:1px solid var(--line)}
+.trip b{display:block;font-weight:500;color:var(--ink);margin-bottom:2px}
+.faq .lede{margin-top:20px;font-size:17px}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(30px,5vw,80px);align-items:start}
+.qa{border-bottom:1px solid var(--line)}
+.qa details{border-top:1px solid var(--line)}
+.qa summary{position:relative;list-style:none;cursor:pointer;padding:20px 48px 20px 0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2vw,27px);line-height:1.2;letter-spacing:-.01em}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before,.qa summary::after{content:"";position:absolute;right:6px;top:50%;width:15px;height:1.5px;margin-top:-.75px;background:var(--ink);transition:transform .5s var(--ease)}
+.qa summary::after{transform:rotate(90deg)}
+.qa details[open] summary::after{transform:rotate(0deg)}
+.qa p{padding:0 48px 24px 0;font-size:17.5px;line-height:1.6;color:var(--ink-2);max-width:40em;animation:up .7s var(--ease) both}
+.qa a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.ty span{transition:opacity .25s ease}
+
+/* page top */
+.ptop{position:relative;overflow:hidden;min-height:max(640px,74svh);display:grid;align-items:center;padding:clamp(124px,17vh,170px) var(--pad) clamp(56px,8vh,90px);background:var(--bg)}
+.ptop .sky{position:absolute;inset:0;animation:photoIn 1.7s var(--ease) both}
+.ptop .sky img{position:absolute;left:0;top:0;width:100%;height:178%;object-fit:cover;object-position:50% 0}
+.ptop .melt{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to bottom,transparent,var(--bg) 90%)}
+.ptop .m1{bottom:20%;height:30%}
+.ptop .m3{bottom:-4%;height:46%}
+.ptop .in{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(470px,43vw,640px);gap:clamp(36px,5vw,90px);align-items:center}
+.ptop .lede{margin-top:24px;color:var(--ink);opacity:.86;animation:up .9s .7s var(--ease) both}
+.ptop .cta{margin-top:32px;animation:up .9s .84s var(--ease) both}
+
+/* the ask sheet */
+.ask{padding:30px 34px 28px;animation:up 1.1s .5s var(--ease) both}
+.ask .with{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--ink-2)}
+.ask .with>span{margin-right:6px}
+.chip{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);font-size:16px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);transition:opacity .6s ease,transform .7s var(--ease)}
+.ask .q{margin-top:26px;min-height:2.36em;font-size:clamp(28px,2.5vw,36px);line-height:1.18}
+.ask .q i{display:inline-block;width:2px;height:.95em;margin-left:5px;vertical-align:-.12em;background:var(--clay);animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:0}}
+.ask .row{display:flex;align-items:center;gap:8px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.ask .add{font-size:15px;color:var(--ink-2);padding:6px 11px;border-radius:9px;border:1px dashed var(--line)}
+.ask .cost{position:relative;margin-left:auto;text-align:right;min-width:150px;height:46px}
+.ask .cost div{position:absolute;right:0;top:0;white-space:nowrap;line-height:1.15;opacity:0;transition:opacity .5s ease,transform .7s var(--ease);transform:translateY(8px)}
+.ask .cost b{display:block;font-family:var(--serif);font-weight:400;font-size:25px;color:var(--ink)}
+.ask .cost small{font-size:14px;color:var(--ink-2)}
+.ask .cost .p3{opacity:1;transform:none}
+.ask .go{height:46px;padding:0 22px;font-size:16px;margin-left:8px;flex:none}
+.ask.run .q span{opacity:0}
+.ask.run[data-s~="q"] .q span{opacity:1;transition-delay:calc(var(--i) * 130ms)}
+.ask.run .c2,.ask.run .c3{opacity:.4}
+.ask.run .c2 .sq,.ask.run .c3 .sq{background:none;box-shadow:inset 0 0 0 1px var(--ink-2)}
+.ask.run[data-s~="m2"] .c2,.ask.run[data-s~="m3"] .c3{opacity:1}
+.ask.run[data-s~="m2"] .c2 .sq,.ask.run[data-s~="m3"] .c3 .sq{background:var(--clay);box-shadow:none}
+.ask.run .cost .p3{opacity:0;transform:translateY(8px)}
+.ask.run:not([data-s~="m2"]) .cost .p1,.ask.run[data-s~="m2"]:not([data-s~="m3"]) .cost .p2,.ask.run[data-s~="m3"] .cost .p3{opacity:1;transform:none}
+.ask .go{transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.ask.run[data-s~="go"] .go{transform:scale(.94)}
+
+/* side by side */
+.cmp{position:relative;margin-top:clamp(34px,4.6vh,46px)}
+.cmp .asked{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:760px;margin:0 auto;padding:20px 28px;border-radius:18px}
+.cmp .asked .ser{font-size:clamp(22px,2vw,28px);line-height:1.2}
+.cmp .asked small{font-size:15px;color:var(--ink-2);white-space:nowrap}
+.cmp .fan{display:block;width:100%;height:64px;overflow:visible}
+.cmp .fan path{fill:none;stroke:var(--ink);stroke-opacity:.32;stroke-width:1.25;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1s var(--ease)}
+.cmp .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.ans{padding:28px 28px 24px;display:flex;flex-direction:column;transition:transform 1.1s var(--ease),opacity .9s ease}
+.ans::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--clay);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.ans .hd{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ans .hd .ser{font-size:32px;line-height:1}
+.ans .hd small{font-size:15px;color:var(--ink-2)}
+.ans p{margin-top:18px;font-size:18px;line-height:1.58;min-height:5.6em}
+.ans .ft{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:15px;color:var(--ink-2)}
+.ans .keep{position:relative;display:grid;place-items:center;height:40px;min-width:92px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);color:var(--ink);font-size:15px;font-weight:500;transition:background-color .5s ease,color .5s ease,border-color .5s ease}
+.ans .keep span{grid-area:1/1;transition:opacity .4s ease}
+.ans .keep .y{opacity:0}
+.ans.kept{transform:translateY(-14px)}
+.ans.kept::after{opacity:1}
+.ans.kept .keep{background:var(--clay);border-color:transparent;color:var(--clay-ink)}
+.ans.kept .keep .n{opacity:0}
+.ans.kept .keep .y{opacity:1}
+.cmp.done .ans:not(.kept){opacity:.5;transform:scale(.975)}
+.cmp.run .fan path{stroke-dashoffset:1}
+.cmp.run[data-s~="fan"] .fan path{stroke-dashoffset:0}
+.cmp.run .ans p span{opacity:0}
+.cmp.run[data-s~="say"] .ans p span{opacity:1;transition-delay:calc(var(--i) * var(--sp,95ms))}
+.cmp.run .ans .ft b{opacity:0}
+.cmp .ans .ft b{font-weight:400;transition:opacity .5s ease}
+.cmp.run[data-s~="t1"] .a1 .ft b,.cmp.run[data-s~="t2"] .a2 .ft b,.cmp.run[data-s~="t3"] .a3 .ft b{opacity:1}
+
+/* more than typing */
+.more .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,96px);align-items:center}
+.kinds{margin-top:36px;display:grid}
+.kinds button{position:relative;display:block;text-align:left;padding:15px 0 15px 26px;opacity:.42;transition:opacity .6s ease}
+.kinds button::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;background:var(--ink);opacity:.25}
+.kinds button::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;background:var(--clay);transform:scaleY(0);transform-origin:top;transition:transform .8s var(--ease)}
+.kinds button[aria-selected="true"]{opacity:1}
+.kinds button[aria-selected="true"]::after{transform:scaleY(1)}
+.kinds button:hover{opacity:1}
+.kinds b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;letter-spacing:-.012em}
+.kinds span{display:block;margin-top:4px;font-size:16px;color:var(--ink-2)}
+.stage{height:540px;overflow:hidden}
+.pane{position:absolute;inset:0;padding:32px 34px;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .9s var(--ease);pointer-events:none}
+.pane.on{opacity:1;transform:none;transition-delay:.15s}
+.pane .said{font-size:clamp(23px,2vw,28px);line-height:1.22}
+.pane .meta{display:flex;justify-content:space-between;gap:16px;margin-top:auto;padding-top:18px;font-size:15px;color:var(--ink-2)}
+.pane .reply{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);font-size:18px;line-height:1.55}
+.pane .reply sup{font-size:14px;color:var(--clay);font-weight:500;margin-left:2px}
+.pane:not(.on) .ty span{opacity:0}
+.pane.on .ty span{transition-delay:calc(.5s + var(--i) * 85ms)}
+.pane.on .ty.late span{transition-delay:calc(2.6s + var(--i) * 85ms)}
+.pic{position:relative;flex:1;margin-top:22px;border-radius:14px;overflow:hidden;background:var(--bg-2)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 62%;transform:scale(1.08);transition:transform 2.4s var(--ease),opacity 1.4s ease}
+.pane:not(.on) .pic img{opacity:0!important}
+.pane.on .pic img{transform:none;transition-delay:1.5s}
+.wave{flex:1;display:flex;align-items:center;gap:5px;margin:8px 0}
+.wave i{flex:1;max-width:7px;height:calc(18px + var(--h) * 1.5px);border-radius:3px;background:var(--ink);opacity:.8;transform:scaleY(.25)}
+.wave i:nth-child(3n){background:var(--clay)}
+.pane.on .wave i{animation:wave 1.25s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -137ms)}
+@keyframes wave{to{transform:scaleY(1)}}
+.doc{position:relative;flex:1;margin:22px 0 0;min-height:150px}
+.doc .pg{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:20px 22px;overflow:hidden}
+.doc .pg:nth-child(1){transform:translate(14px,-8px) rotate(1.2deg);opacity:.6}
+.doc .pg:nth-child(2){transform:translate(7px,-4px) rotate(.5deg);opacity:.8}
+.doc .pg u{display:block;height:7px;border-radius:2px;background:var(--ink);opacity:.13;margin-bottom:11px;width:var(--w,100%)}
+.doc .pg em{display:block;position:relative;font-style:normal;font-size:15px;line-height:1.4;margin:2px -8px 11px;padding:5px 8px;border-radius:6px}
+.doc .pg em::before{content:"";position:absolute;inset:0;border-radius:6px;background:color-mix(in srgb,var(--clay) 22%,transparent);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease)}
+.doc .pg em span{position:relative}
+.pane.on .doc .pg em::before{transform:scaleX(1);transition-delay:1.5s}
+.doc .tag{position:absolute;right:16px;bottom:12px;font-size:14px;color:var(--ink-2)}
+.src{margin-top:18px;display:grid;gap:8px}
+.src div{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-size:16px;transition:opacity .6s ease,transform .8s var(--ease)}
+.src div b{font-weight:500;color:var(--clay);width:12px}
+.src div small{margin-left:auto;font-size:14px;color:var(--ink-2)}
+.pane:not(.on) .src div{opacity:0;transform:translateX(-14px)}
+.pane.on .src div{transition-delay:calc(1.4s + var(--i) * .28s)}
+
+/* how it works: connect, balance, price, receipt */
+.pay .head{max-width:none;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(30px,5vw,80px);align-items:end}
+.pay .head .lede{margin:0 0 6px}
+.pay .flow{position:relative;margin-top:clamp(36px,5vh,52px);display:grid;grid-template-columns:.92fr 1fr 1.16fr 1fr;gap:clamp(18px,2vw,26px);align-items:start}
+.pay .rail{position:absolute;left:6%;right:6%;top:132px;height:1px;background:var(--ink);opacity:.26}
+.pay .st{position:relative;display:flex;flex-direction:column}
+.pay .st>.sheet,.pay .st>.slot{height:264px}
+.con{padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.brandline{display:flex;align-items:center;gap:9px;font-size:27px;line-height:1}
+.brandline i{width:26px;height:22px;background:var(--clay);-webkit-mask:url(/mark.svg) center/contain no-repeat;mask:url(/mark.svg) center/contain no-repeat}
+.con .btn{height:46px;padding:0 18px;font-size:16px;transition:transform .5s var(--ease)}
+.con .c0{opacity:0;transform:translateY(-8px)}
+.con .c1 b{display:block;font-weight:500;font-size:17px}
+.con .c1 small{font-size:15px;color:var(--ink-2)}
+.bal{padding:26px 26px}
+.bal small,.tick small{display:block;font-size:15px;color:var(--ink-2)}
+.num{position:relative;display:grid;margin-top:6px;font-family:var(--serif);font-weight:400;font-size:clamp(36px,3.2vw,46px);line-height:1.1;letter-spacing:-.02em}
+.num span{grid-area:1/1;white-space:nowrap;transition:opacity .6s ease,transform .8s var(--ease)}
+.num em{font-style:normal;font-size:.46em;letter-spacing:0;margin-left:.3em}
+.num .was{opacity:0;transform:translateY(-12px)}
+.bal{display:flex;flex-direction:column}
+.bal .lim{position:relative;display:grid;align-items:end;margin-top:auto;min-height:62px}
+.bal .lim>*{grid-area:1/1;transition:opacity .6s ease,transform .8s var(--ease)}
+.bal .ap{height:46px;padding:0 18px;font-size:16px;justify-self:start;opacity:0;transform:translateY(-8px)}
+.bal .lb{height:14px;border-radius:7px;overflow:hidden;border:1.5px solid var(--clay);background:color-mix(in srgb,var(--clay) 14%,transparent)}
+.bal .lb i{display:block;height:100%;width:8%;background:var(--clay);transition:width .9s var(--ease)}
+.bal .on p{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:15px;color:var(--ink-2);white-space:nowrap}
+.bal .on b{display:grid;justify-items:end;font-weight:500;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.bal .on b span{grid-area:1/1;transition:opacity .5s ease}
+.bal .on .l0{opacity:0}
+.tick{padding:26px 28px;display:flex;flex-direction:column}
+.tick .ser{font-size:clamp(24px,2.1vw,29px);line-height:1.18;margin-top:8px}
+.tick .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}
+.tick .row b{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1;white-space:nowrap}
+.tick .row .btn{height:46px;padding:0 22px;font-size:16px;transition:transform .5s var(--ease)}
+.slot{position:relative;filter:drop-shadow(0 26px 30px rgba(70,40,26,.2));overflow:hidden;padding-top:0}
+[data-theme="dark"] .slot{filter:drop-shadow(0 26px 30px rgba(0,0,0,.5))}
+.rc{position:relative;background:var(--paper);padding:22px 24px 30px;border-radius:14px 14px 0 0;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),95% 100%,90% calc(100% - 9px),85% 100%,80% calc(100% - 9px),75% 100%,70% calc(100% - 9px),65% 100%,60% calc(100% - 9px),55% 100%,50% calc(100% - 9px),45% 100%,40% calc(100% - 9px),35% 100%,30% calc(100% - 9px),25% 100%,20% calc(100% - 9px),15% 100%,10% calc(100% - 9px),5% 100%,0 calc(100% - 9px));transition:transform 1.5s var(--ease)}
+.rc .ser{font-size:27px;line-height:1.1}
+.rc dl{margin:12px 0 0;display:grid;gap:0}
+.rc dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.rc dt{color:var(--ink-2)}
+.rc dd{margin:0;font-weight:500;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.pay .cap{margin-top:20px;font-size:16.5px;line-height:1.5;color:var(--ink-2);padding-right:6px}
+.pay .cap b{display:block;font-weight:500;color:var(--ink);font-size:18px;margin-bottom:3px}
+.flow.run .con .c0{opacity:1;transform:none}
+.flow.run .con .c1{opacity:0;transform:translateY(8px)}
+.flow.run[data-s~="tap"]:not([data-s~="con"]) .con .btn{transform:scale(.93)}
+.flow.run[data-s~="con"] .con .c0{opacity:0;transform:translateY(-8px)}
+.flow.run[data-s~="con"] .con .c1{opacity:1;transform:none}
+.flow.run .num .now{opacity:0;transform:translateY(12px)}
+.flow.run:not([data-s~="paid"]) .num .was{opacity:1;transform:none}
+.flow.run:not([data-s~="add"]) .lim .ap{opacity:1;transform:none}
+.flow.run:not([data-s~="add"]) .lim .on{opacity:0;transform:translateY(8px)}
+.flow.run:not([data-s~="paid"]) .lb i{width:0}
+.flow.run:not([data-s~="paid"]) .on .l0{opacity:1}
+.flow.run:not([data-s~="paid"]) .on .l1{opacity:0}
+.flow.run[data-s~="paid"] .num .now{opacity:1;transform:none}
+.flow.run[data-s~="tadd"]:not([data-s~="add"]) .lim .ap{transform:scale(.93)}
+.flow.run .rc{transform:translateY(-104%)}
+.flow.run[data-s~="rc"] .rc{transform:none}
+.flow.run[data-s~="press"]:not([data-s~="paid"]) .tick .btn{transform:scale(.93)}
+
+/* the wallet and its limit */
+.own .wrap{display:grid;grid-template-columns:minmax(0,4.6fr) minmax(0,7.4fr);gap:clamp(40px,6vw,90px);align-items:center}
+.own .under{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.purse{position:relative;height:470px}
+.purse svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.purse path{fill:none;stroke:var(--ink);stroke-opacity:.3;stroke-width:1.25;vector-effect:non-scaling-stroke;transition:stroke-opacity .6s ease,stroke .6s ease}
+.purse[data-s~="go"]:not([data-s~="used"]) path{stroke:var(--clay);stroke-opacity:.9}
+.purse .mine,.purse .to{position:absolute;top:50%;transform:translate(0,-50%)}
+.purse .mine{left:0;width:58%;padding:28px 30px 24px;border-radius:22px}
+.purse .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.purse .hd .ser{font-size:24px;line-height:1.1}
+.purse small{font-size:15px;color:var(--ink-2)}
+.purse .num{font-size:clamp(44px,4.4vw,62px);margin-top:14px}
+.purse .whole{margin-top:22px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.purse .zone{height:100%;width:44%;border:1.5px solid var(--clay);border-radius:12px;background:color-mix(in srgb,var(--clay) 14%,transparent);overflow:hidden}
+.purse .zone i{display:block;height:100%;width:13%;background:var(--clay);transition:width 1s var(--ease)}
+.purse .keys{display:grid;grid-template-columns:44% 1fr;margin-top:12px;font-size:15px;color:var(--ink-2)}
+.purse .keys p{display:grid;padding-right:8px}
+.purse .keys p+p{padding-left:14px}
+.purse .keys b{font-weight:500;color:var(--ink);font-size:16px}
+.purse .sw{display:grid}
+.purse .sw span{grid-area:1/1;transition:opacity .5s ease}
+.purse .sw .l0{opacity:0}
+.purse .end{display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.purse .end .pill{border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:999px;padding:7px 15px;color:var(--ink);font-weight:500}
+.purse .to{left:71%;right:0;padding:18px 20px;border-radius:16px}
+.purse .to .ser{display:block;font-size:25px;line-height:1.12;white-space:nowrap}
+.purse .to small{display:block;margin-top:5px;line-height:1.35}
+.purse.run .num .now,.purse.run .sw .l1{opacity:0}
+.purse.run .num .now{transform:translateY(12px)}
+.purse.run .num .was,.purse.run .sw .l0{opacity:1}
+.purse.run .num .was{transform:none}
+.purse.run .zone i{width:0}
+.purse.run[data-s~="used"] .num .now{opacity:1;transform:none}
+.purse.run[data-s~="used"] .sw .l1{opacity:1}
+.purse.run[data-s~="used"] .num .was{opacity:0;transform:translateY(-12px)}
+.purse.run[data-s~="used"] .sw .l0{opacity:0}
+.purse.run[data-s~="used"] .zone i{width:13%}
+
+/* hosts */
+.hosts .wrap{display:grid;grid-template-columns:minmax(0,7.4fr) minmax(0,4.6fr);gap:clamp(40px,6vw,90px);align-items:center}
+.net{position:relative;height:520px}
+.net svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.net path{fill:none;stroke:var(--ink);stroke-opacity:.3;stroke-width:1.25;vector-effect:non-scaling-stroke;transition:stroke-opacity .6s ease,stroke .6s ease}
+.net path.live{stroke:var(--clay);stroke-opacity:1}
+.net path.dead{stroke-dasharray:5 7;stroke-opacity:.26}
+.net .nq,.net .core,.net .host{position:absolute;transform:translate(0,-50%)}
+.net .nq{left:0;top:50%;width:23%;padding:18px 20px;border-radius:16px}
+.net .nq small{display:block;font-size:14px;color:var(--ink-2)}
+.net .nq .ser{font-size:21px;line-height:1.2;margin-top:4px;display:block}
+.net .core{left:31%;top:50%;width:19%;height:112px;display:grid;place-items:center;border-radius:18px;background:var(--clay);color:var(--clay-ink);border-color:transparent}
+.net .core .ser{display:flex;align-items:center;gap:7px;font-size:25px}
+.net .core i{width:19px;height:16px;background:currentColor;-webkit-mask:url(/mark.svg) center/contain no-repeat;mask:url(/mark.svg) center/contain no-repeat}
+.net .host{left:59%;right:0;padding:20px 24px;border-radius:16px;transition:opacity .7s ease,transform .9s var(--ease)}
+.net .host::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--clay);opacity:0;transition:opacity .6s ease}
+.net .host .ser{font-size:27px;line-height:1.1;display:block}
+.net .host small{display:block;font-size:15px;color:var(--ink-2);margin-top:4px}
+.net .host .st{display:grid;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:500}
+.net .host .st span{grid-area:1/1;opacity:0;transition:opacity .5s ease}
+.net .host[data-st="answering"] .st .s-a,.net .host[data-st="ready"] .st .s-r,.net .host[data-st="down"] .st .s-d{opacity:1}
+.net .host .s-a{color:var(--clay)}
+.net .host .s-r{color:var(--ink-2)}
+.net .host[data-st="answering"]::after{opacity:1}
+.net .host[data-st="answering"]{transform:translate(-8px,-50%)}
+.net .host[data-st="down"]{opacity:.45}
+.net .host[data-st="down"] .ser{text-decoration:line-through;text-decoration-thickness:1px}
+.facts{margin-top:30px;display:grid;gap:16px}
+.facts p{font-size:17px;line-height:1.5;color:var(--ink-2);padding-left:20px;position:relative}
+.facts p::before{content:"";position:absolute;left:0;top:.52em;width:8px;height:8px;border-radius:2px;background:var(--clay)}
+.facts b{font-weight:500;color:var(--ink)}
+
+/* phone */
+.hand{background:linear-gradient(to bottom,var(--bg),var(--bg-2) 50%,var(--bg))}
+.hand .trio{margin-top:clamp(40px,6vh,64px);display:grid;grid-template-columns:minmax(0,1fr) 292px minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center}
+.hand .say b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.6vw,38px);line-height:1.12;letter-spacing:-.015em}
+.hand .say p{margin-top:14px;font-size:18px;color:var(--ink-2);max-width:19em}
+.hand .say.l{text-align:right}
+.hand .say.l p{margin-left:auto}
+.dev{position:relative;height:570px;border-radius:46px;padding:11px}
+.dev .scr{position:relative;height:100%;border-radius:36px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.dev .scr::before{content:"";position:absolute;left:50%;top:11px;width:78px;height:20px;margin-left:-39px;border-radius:12px;background:var(--ink);opacity:.9;z-index:3}
+.dev .v{position:absolute;inset:0;padding:54px 18px 18px;display:flex;flex-direction:column;transition:opacity .7s ease,transform 1s var(--ease)}
+.dev .v1{align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateY(-16px);pointer-events:none}
+.dev .v1 .ser{font-size:30px;display:flex;align-items:center;gap:9px}
+.dev .v1 .ser i{width:26px;height:22px;background:var(--clay);-webkit-mask:url(/mark.svg) center/contain no-repeat;mask:url(/mark.svg) center/contain no-repeat}
+.dev .v1 .btn{height:48px;padding:0 20px;font-size:16px;margin-top:26px;transition:transform .5s var(--ease)}
+.dev .v1 small{margin-top:14px;font-size:15px;color:var(--ink-2)}
+.dev .bar{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink-2);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dev .bar b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink)}
+.dev .me{align-self:flex-end;max-width:86%;margin-top:18px;padding:11px 14px;border-radius:16px 16px 4px 16px;background:var(--clay);color:var(--clay-ink);font-size:15px;line-height:1.4}
+.dev .it{margin-top:14px;font-size:15px;line-height:1.5}
+.dev .it small{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:14px;color:var(--ink-2)}
+.dev .inp{margin-top:auto;display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 8px 0 16px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.dev .inp b{display:grid;place-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--clay);color:var(--clay-ink);font-weight:500;font-size:14px}
+.dev.run .v1{opacity:1;transform:none}
+.dev.run .v2{opacity:0;transform:translateY(16px)}
+.dev.run[data-s~="tap"] .v1 .btn{transform:scale(.93)}
+.dev.run[data-s~="in"] .v1{opacity:0;transform:translateY(-16px)}
+.dev.run[data-s~="in"] .v2{opacity:1;transform:none}
+.dev.run .me,.dev.run .it{opacity:0;transform:translateY(10px)}
+.dev .me,.dev .it{transition:opacity .6s ease,transform .8s var(--ease)}
+.dev.run[data-s~="me"] .me:not(.m2),.dev.run[data-s~="it"] .it:not(.i2),.dev.run[data-s~="me2"] .m2,.dev.run[data-s~="it2"] .i2{opacity:1;transform:none}
+
+/* close */
+.close{position:relative;min-height:max(520px,72svh);display:grid;place-items:center;text-align:center;overflow:hidden;background:linear-gradient(to bottom,var(--bg) 0%,var(--blush) 48%,var(--straw) 80%,var(--bg) 100%)}
+.close .m1{bottom:24%;height:30%}
+.close .m3{bottom:2%;height:50%}
+.close .in{position:relative;z-index:2;padding:0 var(--pad)}
+.close h2{font-size:clamp(46px,6.6vw,100px);letter-spacing:-.03em}
+.close .btn{margin-top:38px}
+
+@media (max-width:1100px){
+  .pay .flow{grid-template-columns:1fr 1fr}
+  .pay .rail{display:none}
+  .ptop .in{grid-template-columns:minmax(0,1fr) minmax(0,470px)}
+  .ans{padding:22px 20px 20px}
+  .ans .hd .ser{font-size:27px}
+  .ans p{font-size:17px}
+  .net .nq{padding:14px}
+  .net .host{padding:16px}
+  .hand .trio{grid-template-columns:minmax(0,1fr) 270px minmax(0,1fr);gap:28px}
+}
+@media (max-width:900px){
+  .sec{padding:38px 0}
+  .dev{text-align:left}
+  .ask .with>span{display:none}
+  .ptop{min-height:0;padding:104px var(--pad) 40px;display:block}
+  .ptop .in{grid-template-columns:minmax(0,1fr);gap:38px}
+  .ptop .sky img{height:150%}
+  .ptop .melt{height:60%}
+  .ask{padding:22px 20px 20px}
+  .ask .q{font-size:27px;margin-top:20px}
+  .ask .row{flex-wrap:wrap;margin-top:20px;padding-top:18px}
+  .ask .add{display:none}
+  .ask .cost{margin-left:0;text-align:left;flex:1}
+  .ask .cost div{right:auto;left:0}
+  .chip{height:36px;padding:0 11px;font-size:15px}
+  .cmp .asked{flex-direction:column;align-items:flex-start;gap:6px;padding:18px 20px}
+  .cmp .fan{display:none}
+  .cmp .cols{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:22px}
+  .ans p{min-height:0}
+  .ans.kept{transform:none}
+  .own .wrap,.more .wrap,.hosts .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .kinds{margin-top:26px;grid-template-columns:1fr 1fr;gap:0 16px}
+  .kinds b{font-size:25px}
+  .kinds span{display:none}
+  .kinds button{padding:10px 0 10px 16px}
+  .kinds button::before,.kinds button::after{top:10px;bottom:10px}
+  .stage{height:470px}
+  .pane{padding:22px 20px}
+  .pane .said{font-size:22px}
+  .pane .reply{font-size:16px;margin-top:14px;padding-top:14px}
+  .src div{font-size:15px;padding:9px 11px}
+  .src div small{display:none}
+  .pay .flow,.pay .head,.trip,.faq .wrap{grid-template-columns:minmax(0,1fr);gap:20px}
+  .pay .st>.sheet,.pay .st>.slot{height:auto;min-height:0}
+  .con{gap:26px}
+  .bal .lim{margin-top:20px}
+  .tick .row{margin-top:20px}
+  .pay .cap{margin:14px 0 14px}
+  .trip{gap:0}
+  .trip p{padding:14px 0}
+  .qa summary{font-size:21px;padding:16px 40px 16px 0}
+  .qa p{padding-right:0;font-size:16.5px}
+  .pay .rail{display:none}
+  .hosts .wrap>div:first-child{order:2}
+  .net,.purse{height:auto;display:grid;gap:12px}
+  .net svg,.purse svg,.purse .dot{display:none}
+  .purse .mine,.purse .to{position:relative;left:auto;right:auto;top:auto!important;width:auto;transform:none}
+  .purse .mine{padding:22px 20px 18px}
+  .purse .to{padding:15px 18px}
+  .net .nq,.net .core,.net .host{position:relative;left:auto;right:auto;top:auto!important;width:auto;transform:none}
+  .net .host[data-st="answering"]{transform:none}
+  .net .core{height:64px}
+  .net .host .st{position:absolute;right:16px;top:18px;margin:0;padding:0;border:0}
+  .hand .trio{grid-template-columns:minmax(0,1fr);gap:26px;justify-items:center;text-align:center}
+  .hand .say.l{text-align:center}
+  .hand .say p{margin-left:auto;margin-right:auto}
+  .hand .say.l{order:-1}
+  .dev{width:292px;height:560px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ask .q i{display:none}
+}
+p{text-wrap:pretty}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Ferus home"><span id="logo"></span></a>
+  <nav class="nav" aria-label="Main"><a href="/use" aria-current="page">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/token">$FERUS</a></nav>
+  <div class="tools">
+    <a class="ic" href="https://github.com/" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a class="ic" href="https://x.com/" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <button class="ic theme" id="theme" aria-label="Change theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5h18M7 17.5a5 5 0 0 1 10 0M12 6.5v2.4M4.9 9.6l1.7 1.7M19.1 9.6l-1.7 1.7"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z"/></svg>
+    </button>
+    <a class="btn btn-line buy" href="/token">Buy $FERUS</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="ptop">
+  <div class="sky" aria-hidden="true"><img class="day" src="/plate-day.jpg" alt=""><img class="night" src="/plate-night.jpg" alt="" fetchpriority="low"></div>
+  <div class="mist m1" aria-hidden="true"></div>
+  <div class="melt"></div>
+  <div class="mist m3" aria-hidden="true"></div>
+  <div class="in">
+    <div>
+      <h1><span class="l"><span>Open AI models that</span></span><span class="l"><span>answer the question</span></span><span class="l"><span>you asked.</span></span></h1>
+      <p class="lede">Ferus is a chat with uncensored open models. They answer straight instead of dodging, and you pay per question in USDC. No subscription.</p>
+      <div class="cta"><a class="btn btn-fill" href="/app/chat">Start asking <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></div>
+    </div>
+    <div class="sheet ask" id="ask" aria-label="The question box. The price is shown before you ask.">
+      <div class="with"><span>Answer with</span><b class="chip c1"><i class="sq"></i>Mesa</b><b class="chip c2"><i class="sq"></i>Tarn</b><b class="chip c3"><i class="sq"></i>Alder</b></div>
+      <div class="q ser"><span class="ty" data-w>What is wrong with my business plan?</span><i></i></div>
+      <div class="row">
+        <span class="add">Picture</span><span class="add">Voice</span><span class="add">File</span><span class="add">Web</span>
+        <div class="cost"><div class="p1"><b>0.01 USDC</b><small>one answer</small></div><div class="p2"><b>0.02 USDC</b><small>two answers</small></div><div class="p3"><b>0.03 USDC</b><small>three answers</small></div></div>
+        <span class="btn btn-fill go">Ask</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec pay" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-r>Connect Phantom, set a limit once, then ask.</h2>
+      <p class="lede" data-r style="--d:1">There is no subscription and no sign-up form. Your USDC stays in your wallet, each question is paid from there, and the price is in front of you before you press the button.</p>
+    </div>
+    <div class="flow" id="flow" data-r style="--d:2">
+      <div class="rail" aria-hidden="true"></div>
+      <div class="st">
+        <div class="sheet con" id="f-con">
+          <span class="ser brandline"><i></i>Ferus</span>
+          <div class="swap"><span class="c0"><span class="btn btn-fill">Connect Phantom</span></span><span class="c1"><b>Phantom connected</b><small>7xKp...3Fq, no other account</small></span></div>
+        </div>
+        <p class="cap"><b>Connect Phantom</b>Your wallet is the account. There is nothing else to sign up for.</p>
+      </div>
+      <div class="st">
+        <div class="sheet bal" id="f-bal">
+          <small>In your wallet</small>
+          <div class="num"><span class="was">12.00<em>USDC</em></span><span class="now">11.95<em>USDC</em></span></div>
+          <div class="lim">
+            <span class="btn btn-fill ap">Approve 5 USDC</span>
+            <div class="on"><div class="lb"><i></i></div><p><span>Limit 5.00</span><b><span class="l0">5.00 left</span><span class="l1">4.95 left</span></b></p></div>
+          </div>
+        </div>
+        <p class="cap"><b>Set a limit</b>You approve the most Ferus may take, and until when. The rest is not touched.</p>
+      </div>
+      <div class="st">
+        <div class="sheet tick" id="f-ask">
+          <small>Straight Talk</small>
+          <div class="ser">Is my plan any good?</div>
+          <div class="row"><div><b>0.05 USDC</b><small>for this answer</small></div><span class="btn btn-fill">Ask</span></div>
+        </div>
+        <p class="cap"><b>Ask, with the price in front of you</b>It sits next to the button for every AI and every model. Nothing is taken until you press it.</p>
+      </div>
+      <div class="st">
+        <div class="slot" id="f-rc">
+          <div class="rc">
+            <div class="ser">Receipt</div>
+            <dl>
+              <div><dt>Asked</dt><dd>Straight Talk</dd></div>
+              <div><dt>Open model</dt><dd>Mesa</dd></div>
+              <div><dt>Paid</dt><dd>0.05 USDC</dd></div>
+              <div><dt>Left of your limit</dt><dd>4.95 USDC</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="cap"><b>Get the answer and a receipt</b>Every use leaves one: what you asked, what answered and what it cost.</p>
+      </div>
+      <span class="dot" id="f-dot"></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec own" id="wallet">
+  <div class="wrap">
+    <div>
+      <h2 data-r>Your money stays in your wallet.</h2>
+      <p class="lede" data-r style="--d:1">There is nothing to pay in. You approve a limit once, and each use is paid from your wallet straight to the people who made the AI, by a program on Solana.</p>
+      <div class="facts" data-r style="--d:2">
+        <p><b>You set the most.</b> An amount and a day it ends. Change both whenever you like.</p>
+        <p><b>One signature ends it.</b> Here, or by revoking the approval in your wallet app.</p>
+        <p><b>Not enough USDC, no answers.</b> A payment that does not fit moves nothing at all.</p>
+      </div>
+      <p data-r style="--d:3;margin-top:26px"><a class="under" href="/risk">What can go wrong</a></p>
+    </div>
+    <div class="purse" id="purse" data-r style="--d:1" role="img" aria-label="A wallet with 11.40 USDC. A limit of 5.00 USDC is approved and 0.60 of it is used. The payments went from the wallet to the maker, to the service and into the burning of $FERUS.">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path id="w1" d="M58 50C65 50 64 17 71 17"/>
+        <path id="w2" d="M58 50H71"/>
+        <path id="w3" d="M58 50C65 50 64 83 71 83"/>
+      </svg>
+      <div class="sheet mine" id="w0" aria-hidden="true">
+        <div class="hd"><span class="ser">Your wallet</span><small>7xKp...3Fq</small></div>
+        <div class="num"><span class="was">12.00<em>USDC</em></span><span class="now">11.40<em>USDC</em></span></div>
+        <div class="whole"><div class="zone"><i></i></div></div>
+        <div class="keys">
+          <p><b>Limit 5.00</b><span class="sw"><span class="l0">nothing used</span><span class="l1">0.60 used</span></span></p>
+          <p><b>The rest</b><span>stays as it is</span></p>
+        </div>
+        <div class="end"><span>For 7 days</span><span class="pill">End it</span></div>
+      </div>
+      <div class="sheet to" style="top:17%" aria-hidden="true"><span class="ser">Straight Talk</span><small>its maker, in their own wallet</small></div>
+      <div class="sheet to" style="top:50%" aria-hidden="true"><span class="ser">The service</span><small>pays the company that answered</small></div>
+      <div class="sheet to" style="top:83%" aria-hidden="true"><span class="ser">$FERUS</span><small>a part buys and burns it</small></div>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="compare">
+  <div class="wrap">
+    <div class="head mid">
+      <h2 data-r>Send one question to three models and keep the best answer.</h2>
+      <p class="lede" data-r style="--d:1">Open models are good at different things. Put several side by side and go on with the answer you like best.</p>
+    </div>
+    <div class="cmp done" id="cmp" data-r style="--d:2">
+      <div class="sheet asked"><span class="ser">What is wrong with my business plan?</span><small>Asked once</small></div>
+      <svg class="fan" viewBox="0 0 1100 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M550 0C550 42 172 22 172 64"/><path pathLength="1" d="M550 0V64"/><path pathLength="1" d="M550 0C550 42 928 22 928 64"/></svg>
+      <div class="cols">
+        <div class="sheet ans a1" style="--sp:80ms">
+          <div class="hd"><span class="ser">Mesa</span><small>0.01 USDC</small></div>
+          <p class="ty" data-w>Three things. Thin margins, one supplier, and nobody owns sales. Fix the last one first.</p>
+          <div class="ft"><b>1.4 seconds</b><span class="keep"><span class="n">Keep</span><span class="y">Kept</span></span></div>
+        </div>
+        <div class="sheet ans a2 kept" style="--sp:105ms">
+          <div class="hd"><span class="ser">Tarn</span><small>0.01 USDC</small></div>
+          <p class="ty" data-w>It assumes every customer renews, and never says why they would. Start there. Then read the supplier contract again.</p>
+          <div class="ft"><b>2.3 seconds</b><span class="keep"><span class="n">Keep</span><span class="y">Kept</span></span></div>
+        </div>
+        <div class="sheet ans a3" style="--sp:92ms">
+          <div class="hd"><span class="ser">Alder</span><small>0.01 USDC</small></div>
+          <p class="ty" data-w>Mostly the numbers. Costs are counted monthly and revenue yearly, so the first half looks better than it is.</p>
+          <div class="ft"><b>1.9 seconds</b><span class="keep"><span class="n">Keep</span><span class="y">Kept</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="trip">
+      <p data-r><b>You type it once.</b> Every model you ticked answers the same question at the same time.</p>
+      <p data-r style="--d:1"><b>Each answer shows its price.</b> And how long it took, so you can compare more than the words.</p>
+      <p data-r style="--d:2"><b>You keep one.</b> The chat goes on from the answer you kept.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec more" id="more">
+  <div class="wrap">
+    <div>
+      <h2 data-r>The same chat makes pictures, talks, reads your files and searches the web.</h2>
+      <p class="lede" data-r style="--d:1">You do not switch tools. Pick what you need under the question box, and the price for it is shown like any other.</p>
+      <div class="kinds" id="kinds" role="tablist" data-r style="--d:2">
+        <button type="button" role="tab" aria-selected="true"><b>Pictures</b><span>Describe it and get the picture.</span></button>
+        <button type="button" role="tab" aria-selected="false"><b>Voice</b><span>Say it out loud. It answers out loud.</span></button>
+        <button type="button" role="tab" aria-selected="false"><b>Files</b><span>Hand it a document and ask about it.</span></button>
+        <button type="button" role="tab" aria-selected="false"><b>Web search</b><span>It reads the web and shows where it looked.</span></button>
+      </div>
+    </div>
+    <div class="sheet stage" id="stage" data-r style="--d:2">
+      <div class="pane on">
+        <div class="said ser ty" data-w>A herd on an open plain at first light, seen through a long lens.</div>
+        <div class="pic"><img class="day" src="/plate-day.jpg" alt="The picture that came back: a wild herd on a plain in the morning fog" loading="lazy"><img class="night" src="/plate-night.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><span>Picture by Alder</span><span>0.04 USDC</span></div>
+      </div>
+      <div class="pane">
+        <div class="said ser ty" data-w>Listen to my toast and tell me where it drags.</div>
+        <div class="wave" id="wave" aria-hidden="true"></div>
+        <div class="reply ty late" data-w>The story about the car. Cut it, and get to her name sooner.</div>
+        <div class="meta"><span>Mesa, out loud</span><span>0.02 USDC</span></div>
+      </div>
+      <div class="pane">
+        <div class="said ser ty" data-w>Can the rent go up while I live there?</div>
+        <div class="doc" aria-hidden="true">
+          <div class="pg"></div><div class="pg"></div>
+          <div class="pg"><u style="--w:92%"></u><u style="--w:100%"></u><u style="--w:64%"></u><em><span>The rent may be adjusted each January.</span></em><u style="--w:97%"></u><u style="--w:88%"></u><u style="--w:42%"></u><span class="tag">lease.pdf, page 14 of 24</span></div>
+        </div>
+        <div class="reply ty late" data-w>Yes. Page 14 lets it rise every January, and nothing says by how much.</div>
+        <div class="meta"><span>Tarn, with your file</span><span>0.02 USDC</span></div>
+      </div>
+      <div class="pane">
+        <div class="said ser ty" data-w>Is a food truck cheaper to start than a cafe?</div>
+        <div class="src">
+          <div style="--i:0"><b>1</b>What a food truck costs to run<small>read</small></div>
+          <div style="--i:1"><b>2</b>Opening a small cafe, a cost list<small>read</small></div>
+          <div style="--i:2"><b>3</b>Street trading permits, city pages<small>read</small></div>
+        </div>
+        <div class="reply ty late" data-w>Usually, by a wide margin. The truck skips rent and most staff, but permits and repairs add up.<sup>1, 3</sup></div>
+        <div class="meta"><span>Alder, with web search</span><span>0.03 USDC</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec hosts" id="hosts">
+  <div class="wrap">
+    <div class="net" id="net" data-r aria-label="Your question goes through Ferus to one of three hosts. When one host is down, the next one answers.">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path id="n0" d="M23 50H31"/>
+        <path id="n1" class="dead" d="M50 50C56 50 53 17 59 17"/>
+        <path id="n2" class="live" d="M50 50H59"/>
+        <path id="n3" d="M50 50C56 50 53 83 59 83"/>
+      </svg>
+      <div class="sheet nq"><small>Your question</small><span class="ser">Is my plan any good?</span></div>
+      <div class="sheet core"><span class="ser"><i></i>Ferus</span></div>
+      <div class="sheet host" style="top:17%" data-st="down"><span class="ser">Host one</span><small>runs Mesa and Tarn</small><div class="st"><span class="s-a">Answering</span><span class="s-r">Ready</span><span class="s-d">Down</span></div></div>
+      <div class="sheet host" style="top:50%" data-st="answering"><span class="ser">Host two</span><small>runs Mesa and Alder</small><div class="st"><span class="s-a">Answering</span><span class="s-r">Ready</span><span class="s-d">Down</span></div></div>
+      <div class="sheet host" style="top:83%" data-st="ready"><span class="ser">Host three</span><small>runs Tarn and Alder</small><div class="st"><span class="s-a">Answering</span><span class="s-r">Ready</span><span class="s-d">Down</span></div></div>
+      <span class="dot" id="n-dot"></span>
+    </div>
+    <div>
+      <h2 data-r>If one host goes down, another one answers instead.</h2>
+      <p class="lede" data-r style="--d:1">Ferus is software. It does not run the models itself. It connects to several companies that already run open models, and sends your question to one that is up.</p>
+      <div class="facts" data-r style="--d:2">
+        <p><b>The same model, more than one home.</b> Each open model runs at several hosts.</p>
+        <p><b>You do nothing.</b> The switch happens while you wait for the answer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec hand" id="phone">
+  <div class="wrap">
+    <div class="head mid"><h2 data-r>It works on the phone, and Phantom is the only account you need.</h2></div>
+    <div class="trio">
+      <div class="say l" data-r><b>Connect Phantom.</b><p>No other account, no form to fill in. Your limit and your receipts belong to the wallet.</p></div>
+      <div class="sheet dev" id="dev" data-r style="--d:1" aria-label="Ferus on a phone: connect Phantom, then ask.">
+        <div class="scr">
+          <div class="v v1"><span class="ser"><i></i>Ferus</span><span class="btn btn-fill">Connect Phantom</span><small>No other account</small></div>
+          <div class="v v2">
+            <div class="bar"><b>Straight Talk</b><span>4.90 left</span></div>
+            <div class="me">Is my plan any good?</div>
+            <div class="it">Not yet. You lose money on every order until month nine, and the plan never says so.<small><i class="sq"></i>Mesa, 0.05 USDC</small></div>
+            <div class="me m2">What do I fix first?</div>
+            <div class="it i2">Sales. Give one person the number, and the blame.<small><i class="sq"></i>Mesa, 0.05 USDC</small></div>
+            <div class="inp"><span>Ask again</span><b>0.05</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="say" data-r style="--d:2"><b>Works on the phone.</b><p>The same chat, the same limit and the same prices, wherever you open it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="questions">
+  <div class="wrap">
+    <div><h2 data-r>Questions people ask first.</h2><p class="lede" data-r style="--d:1">Short answers. The pages in the menu go deeper.</p></div>
+    <div class="qa" data-r style="--d:1">
+      <details open><summary>What does uncensored mean here?</summary><p>The open models answer the question you asked instead of dodging it or lecturing you. There are a few things Ferus never does, and they are listed on the <a href="/tested">Tested page</a>.</p></details>
+      <details><summary>What does it cost?</summary><p>You pay per use, and every AI and model has its own price. It is shown before you ask. Straight Talk, for one, costs 0.05 USDC per use. There is no subscription.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. You connect Phantom and that is all. Your limit and your receipts go with the wallet.</p></details>
+      <details><summary>Where is my money?</summary><p>In your wallet, the whole time. You approve a limit, each use is paid from your wallet within it, and you can end it whenever you want.</p></details>
+      <details><summary>Which models answer?</summary><p>Open models, run by several companies that host them. You pick one, or put several side by side and keep the best answer.</p></details>
+      <details><summary>What if an answer never comes?</summary><p>If the host that runs the model is down, another host takes over while you wait. You do not have to do anything.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="start">
+  <div class="mist m1" aria-hidden="true"></div>
+  <div class="mist m3" aria-hidden="true"></div>
+  <div class="in">
+    <h2 data-r>Go on, ask.</h2>
+    <a class="btn btn-fill" href="/app/chat" data-r style="--d:2">Start asking <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand" href="/"><i></i>Ferus</a>
+    <span>Uncensored AI on Solana.</span>
+    <nav aria-label="Footer"><a href="/use">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/tested">Tested</a><a href="/token">$FERUS</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/risk">Risk</a><a href="https://github.com/">GitHub</a><a href="https://x.com/">X</a></nav>
+    <p>Ferus is new software and $FERUS is a token, not an investment. Nothing here is financial advice. Use both at your own risk.</p>
+  </div>
+</footer>
+
+<script src="/links.js"></script>
+<script src="/ferus.js"></script>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches||/settle/.test(location.search);
+
+  /* words that arrive one by one */
+  $$('[data-w]').forEach(function(el){
+    var sup=el.querySelector('sup'), tail=sup?sup.outerHTML:''; if(sup)sup.remove();
+    var w=el.textContent.trim().split(' '); el.innerHTML=w.map(function(x,i){return '<span style="--i:'+i+'">'+x+(i===w.length-1?tail:'')+'</span>'}).join(' ');
+  });
+
+  /* a figure that plays its steps while it is on screen, and rests complete otherwise */
+  function scene(el,steps,rest,reset){
+    if(still)return;
+    var ts=[],on=false;
+    function stop(){ts.forEach(clearTimeout);ts=[]}
+    function run(){
+      stop(); el.classList.add('run'); el.setAttribute('data-s',''); if(reset)reset();
+      var at=0;
+      steps.forEach(function(s){at+=s[0];ts.push(setTimeout(function(){el.setAttribute('data-s',(el.getAttribute('data-s')+' '+s[1]).trim()); if(s[2])s[2]()},at))});
+      ts.push(setTimeout(run,at+rest));
+    }
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting&&!on){on=true;ts.push(setTimeout(run,500))}
+      else if(!e.isIntersecting&&on){on=false;stop()}
+    })},{threshold:.35}).observe(el);
+  }
+  /* the payment: a clay square that travels through points inside a figure */
+  function centre(el,box){var a=el.getBoundingClientRect(),b=box.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top]}
+  function fly(dot,pts,ms){
+    if(!dot.offsetParent)return;
+    var kf=pts.map(function(p,i){return {transform:'translate3d('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px,0)',opacity:(i===0||i===pts.length-1)?0:1,offset:i/(pts.length-1)}});
+    if(kf.length===2){kf.splice(1,0,{opacity:1,offset:.12},{opacity:1,offset:.88})}
+    dot.animate(kf,{duration:ms,easing:'cubic-bezier(.45,.05,.3,1)'});
+  }
+  function along(path,box,n,rev){
+    var L=path.getTotalLength(),vb=path.ownerSVGElement.viewBox.baseVal,w=box.clientWidth,h=box.clientHeight,out=[];
+    for(var i=0;i<=n;i++){var p=path.getPointAtLength(L*(rev?1-i/n:i/n));out.push([p.x/vb.width*w,p.y/vb.height*h])}
+    return out;
+  }
+
+  /* top: the question, the models, the price */
+  scene($('#ask'),[[500,'q'],[2300,'m2'],[1400,'m3'],[1900,'go'],[450,'gone']],5200);
+
+  /* side by side */
+  var cmp=$('#cmp'), kept=$('.a2',cmp);
+  scene(cmp,[[300,'fan'],[900,'say'],[1500,'t1'],[500,'t3'],[500,'t2'],[1400,'keep',function(){kept.classList.add('kept');cmp.classList.add('done')}]],6500,function(){kept.classList.remove('kept');cmp.classList.remove('done')});
+
+  /* pictures, voice, files, web */
+  var tabs=$$('#kinds button'), panes=$$('#stage .pane'), cur=0, auto, seen=false;
+  var wave=$('#wave'), bars=''; for(var i=0;i<46;i++)bars+='<i style="--i:'+i+';--h:'+Math.round(18+46*Math.abs(Math.sin(i*1.7)*Math.cos(i*.33)))+'"></i>'; wave.innerHTML=bars;
+  function show(i){cur=i;tabs.forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false');panes[j].classList.toggle('on',j===i)})}
+  function next(){show((cur+1)%tabs.length)}
+  function play(ms){clearInterval(auto); if(!still&&seen)auto=setInterval(next,ms||6800)}
+  tabs.forEach(function(b,i){b.addEventListener('click',function(){show(i);play(11000)})});
+  new IntersectionObserver(function(es){es.forEach(function(e){seen=e.isIntersecting; if(seen)play(); else clearInterval(auto)})},{threshold:.3}).observe($('#stage'));
+  var pick=location.search.match(/pane=(\d)/); if(pick)show(+pick[1]);
+
+  /* balance, price, receipt */
+  var flow=$('#flow'), fdot=$('#f-dot');
+  scene(flow,[[1100,'tap'],[500,'con'],[1300,'tadd'],[900,'add'],[1900,'press',function(){fly(fdot,[centre($('#f-bal'),flow),centre($('#f-ask'),flow),centre($('#f-rc'),flow)],2000)}],[900,'paid'],[900,'rc']],6500);
+
+  /* the wallet pays the three straight */
+  var purse=$('#purse'), pdots=$$('.dot',purse);
+  scene(purse,[[1200,'go',function(){if(!$('svg',purse).clientWidth)return; ['#w1','#w2','#w3'].forEach(function(w,i){fly(pdots[i],along($(w),purse,12),1700)})}],[1500,'used']],5600);
+
+  /* hosts */
+  var net=$('#net'), hosts=$$('.host',net), ndot=$('#n-dot'), lines=[$('#n1'),$('#n2'),$('#n3')];
+  function route(i){
+    lines.forEach(function(l,j){l.classList.toggle('live',j===i)});
+    hosts.forEach(function(h,j){if(h.getAttribute('data-st')!=='down')h.setAttribute('data-st',j===i?'answering':'ready')});
+    if(!$('svg',net).clientWidth)return;
+    fly(ndot,along($('#n0'),net,2).concat(along(lines[i],net,10)),1700);
+  }
+  function down(i,d){hosts[i].setAttribute('data-st',d?'down':'ready');lines[i].classList.toggle('dead',d);lines[i].classList.remove('live')}
+  scene(net,[[400,'a',function(){route(0)}],[3000,'b',function(){route(0)}],[2600,'c',function(){down(0,true)}],[900,'d',function(){route(1)}],[3000,'e',function(){route(1)}]],4200,function(){down(0,false);down(1,false);down(2,false);hosts.forEach(function(h){h.setAttribute('data-st','ready')});lines.forEach(function(l){l.classList.remove('live')})});
+
+  /* phone */
+  scene($('#dev'),[[1700,'tap'],[600,'in'],[900,'me'],[1100,'it'],[2200,'me2'],[1100,'it2']],6000);
+})();
+</script>
+</body>
+</html>

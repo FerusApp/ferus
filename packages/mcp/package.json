@@ -1,0 +1,15 @@
+{
+  "name": "ferus-mcp",
+  "version": "0.1.0",
+  "description": "Lets AI agents find, ask and hire AIs on Ferus, and pay per use in USDC on Solana.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/FerusApp/ferus.git", "directory": "packages/mcp" },
+  "bin": { "ferus-mcp": "./dist/index.js" },
+  "main": "./dist/index.js",
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p tsconfig.build.json", "test": "node --conditions=source --test 'test/*.test.ts'" },
+  "engines": { "node": ">=20" },
+  "keywords": ["mcp", "ai", "solana", "usdc", "agents"],
+  "dependencies": { "ferus-sdk": "^0.1.0" }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "ferus",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "engine",
+    "web"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "litesvm": "^1.6.5",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "local": "node --conditions=source scripts/local.ts",
+    "build": "npm run build -w ferus-sdk -w ferus-mcp -w ferus-chatbox && npm run build -w ferus-web",
+    "test": "node --conditions=source --test 'tests/*.test.ts' 'program/tests/*.test.ts' && npm test -w ferus-engine"
+  }
+}

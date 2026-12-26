@@ -1,0 +1,12 @@
+{
+  "name": "ferus-chatbox",
+  "version": "0.1.0",
+  "description": "A Ferus AI as a chat box on any website, with one script tag.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/FerusApp/ferus.git", "directory": "packages/chatbox" },
+  "main": "./dist/box.js",
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p tsconfig.json && node build.ts" },
+  "keywords": ["chat", "widget", "ai", "solana"]
+}

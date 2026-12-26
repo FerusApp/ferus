@@ -1,0 +1,11 @@
+Ferus: picture and font credits
+
+PHOTOS (hero-day.jpg, hero-night.jpg, plate-day.jpg, plate-night.jpg)
+Made for Ferus.
+
+MIST (mist-1.png, mist-2.png, mist-3.png)
+Made for this page: soft noise, tiles sideways without a seam.
+
+FONTS (fonts/)
+Young Serif, Bastien Sozeau, SIL Open Font Licence 1.1
+Wix Madefor Text, Wix.com, SIL Open Font Licence 1.1

@@ -1,0 +1,51 @@
+# The same as on your own computer: scripts/build-program.sh, npm test, npm run build.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Outside actions are named by commit. A tag can be moved to other code, a commit cannot.
+jobs:
+  tests:
+    name: Program, engine and samples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOLANA_BIN: /home/runner/.local/share/solana/install/active_release/bin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Solana tools
+        run: sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
+      - run: npm ci --no-audit --no-fund
+      - run: scripts/build-program.sh
+      - run: npm test
+
+  site:
+    name: Packages and site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build

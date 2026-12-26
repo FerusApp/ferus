@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earn. Ferus</title>
+<meta name="description" content="You are paid each time your AI is used, and each time somebody uses an AI built on yours. The family tree is written down on Solana.">
+<script>
+(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('ferus-theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/ferus.css">
+<style>
+/* shared by this page's figures */
+h1{font-size:clamp(34px,3.75vw,60px);line-height:1.05;letter-spacing:-.026em}
+h1 .l{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+h1 .l>span{display:block;animation:rise 1.05s var(--ease) both}
+h1 .l:nth-child(1)>span{animation-delay:.3s}
+h1 .l:nth-child(2)>span{animation-delay:.42s}
+h1 .l:nth-child(3)>span{animation-delay:.54s}
+.sheet{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-theme="dark"] .sheet::before{mix-blend-mode:screen;opacity:.05}
+.sq{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--clay);flex:none}
+.dot{position:absolute;left:0;top:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--clay);border-radius:3px;opacity:0;pointer-events:none;z-index:4;box-shadow:0 0 0 5px color-mix(in srgb,var(--clay) 18%,transparent)}
+.ser{font-family:var(--serif);font-weight:400;letter-spacing:-.012em}
+.mist{position:absolute;left:0;width:200%;background-repeat:repeat-x;background-size:50% 100%;opacity:var(--mist-o);pointer-events:none}
+.m1{background-image:url(/mist-1.png);animation:drift 150s linear infinite}
+.m3{background-image:url(/mist-3.png);animation:drift 84s linear infinite}
+.head{max-width:860px}
+.head .lede,.more .lede,.hosts .lede{margin-top:24px}
+.head.mid{margin:0 auto;text-align:center}
+.head.mid .lede{margin-left:auto;margin-right:auto}
+.sec{padding:clamp(48px,6.4vh,62px) 0}
+main h2{font-size:clamp(31px,3.4vw,48px);line-height:1.1}
+.close h2{font-size:clamp(46px,6.6vw,100px);line-height:1.06}
+.swap{display:grid}
+.swap>span{grid-area:1/1;transition:opacity .6s ease,transform .8s var(--ease)}
+.trip{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.trip p{font-size:17px;line-height:1.5;color:var(--ink-2);padding:16px 6px 0;border-top:1px solid var(--line)}
+.trip b{display:block;font-weight:500;color:var(--ink);margin-bottom:2px}
+.faq .lede{margin-top:20px;font-size:17px}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(30px,5vw,80px);align-items:start}
+.qa{border-bottom:1px solid var(--line)}
+.qa details{border-top:1px solid var(--line)}
+.qa summary{position:relative;list-style:none;cursor:pointer;padding:20px 48px 20px 0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2vw,27px);line-height:1.2;letter-spacing:-.01em}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before,.qa summary::after{content:"";position:absolute;right:6px;top:50%;width:15px;height:1.5px;margin-top:-.75px;background:var(--ink);transition:transform .5s var(--ease)}
+.qa summary::after{transform:rotate(90deg)}
+.qa details[open] summary::after{transform:rotate(0deg)}
+.qa p{padding:0 48px 24px 0;font-size:17.5px;line-height:1.6;color:var(--ink-2);max-width:40em;animation:up .7s var(--ease) both}
+.qa a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.ty span{transition:opacity .25s ease}
+
+
+/* page top */
+.ptop{position:relative;overflow:hidden;min-height:max(640px,74svh);display:grid;align-items:center;padding:clamp(124px,17vh,170px) var(--pad) clamp(60px,9vh,96px);background:var(--bg)}
+.ptop .ph{position:absolute;right:0;top:0;bottom:0;width:68%;animation:photoIn 1.7s var(--ease) both;--mk:linear-gradient(to right,transparent 0,rgba(0,0,0,.06) 10%,rgba(0,0,0,.28) 22%,rgba(0,0,0,.66) 36%,rgba(0,0,0,.92) 48%,#000 58%);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
+.ptop .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 70%}
+.ptop .ph::after{content:"";position:absolute;left:0;right:0;top:0;height:38%;background:linear-gradient(to bottom,var(--bg) 30%,color-mix(in srgb,var(--bg) 60%,transparent) 62%,transparent)}
+.ptop .melt{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(to bottom,transparent,var(--bg) 94%)}
+.ptop .m3{bottom:-8%;height:40%}
+.ptop .in{position:relative;z-index:2;width:100%;max-width:min(470px,33vw)}
+.ptop .lede{margin-top:24px;color:var(--ink);opacity:.88;animation:up .9s .7s var(--ease) both}
+.ptop .cta{margin-top:32px;animation:up .9s .84s var(--ease) both}
+
+/* how it works: four frames */
+.how .head{max-width:none;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(30px,5vw,80px);align-items:end}
+.how .head .lede{margin:0 0 6px}
+.story{margin-top:clamp(34px,5vh,50px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.fr{transition:opacity .8s ease}
+.fr .pic{position:relative;height:270px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(to bottom,var(--bg-2),color-mix(in srgb,var(--bg-2) 40%,var(--bg)))}
+.fr+.fr .pic::before{content:"";position:absolute;left:-23px;top:50%;width:23px;height:1px;background:var(--ink);opacity:.3}
+.mn{position:absolute;left:50%;width:78%;margin-left:-39%;padding:13px 16px 12px;border-radius:14px;text-align:center}
+.mn b{display:block;font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.1}
+.mn small{display:block;margin-top:3px;font-size:14px;color:var(--ink-2)}
+.mn.a{top:24px;background:var(--clay);color:var(--clay-ink);border-color:transparent}
+.mn.a small{color:inherit;opacity:.85}
+.mn.b{top:136px}
+.mn::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--clay);opacity:0}
+.mn.b.hot::after{opacity:1}
+.mn.a.hot::after{inset:-6px;border-radius:19px;border-color:var(--ink);opacity:1}
+.fr .ln{position:absolute;left:50%;top:88px;height:48px;width:1px;background:var(--ink);opacity:.34}
+.fr .ln.hot{background:var(--clay);opacity:1}
+.fr .me{position:absolute;right:16px;bottom:16px;padding:8px 13px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg);font-size:15px}
+.fr .tag{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:15px;color:var(--ink-2)}
+.fr .cap{margin-top:18px;font-size:16.5px;line-height:1.5;color:var(--ink-2);padding-right:6px}
+.fr .cap b{display:block;font-weight:500;color:var(--ink);font-size:18px;margin-bottom:3px}
+.story.run .fr{opacity:.4}
+.story.run[data-s$="f1"] .fr:nth-child(1),.story.run[data-s$="f2"] .fr:nth-child(2),.story.run[data-s$="f3"] .fr:nth-child(3),.story.run[data-s$="f4"] .fr:nth-child(4){opacity:1}
+
+/* the family tree */
+.treesec{background:linear-gradient(to bottom,var(--bg),var(--bg-2) 30%,var(--bg-2) 70%,var(--bg))}
+.fam{position:relative;height:540px;margin-top:clamp(34px,5vh,50px)}
+.fam svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fam path{fill:none;stroke:var(--ink);stroke-opacity:.32;stroke-width:1.25;transition:stroke .5s ease,stroke-opacity .5s ease}
+.fam path.live{stroke:var(--clay);stroke-opacity:1;stroke-width:1.6}
+.nd{position:absolute;left:var(--x);top:var(--y);width:206px;margin-left:-103px;padding:16px 18px 14px;border-radius:16px;cursor:pointer;text-align:left;transition:transform .7s var(--ease)}
+.nd:hover{transform:translateY(-3px)}
+.nd::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--clay);opacity:0;transition:opacity .5s ease;pointer-events:none}
+.nd[data-st]::after{opacity:1}
+.nd b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;letter-spacing:-.01em}
+.nd span{display:block;margin-top:6px;font-size:15px;line-height:1.38;color:var(--ink-2);min-height:2.76em}
+.nd em{display:grid;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-style:normal;font-size:14px;color:var(--ink-2)}
+.nd em i{grid-area:1/1;font-style:normal;white-space:nowrap;transition:opacity .45s ease}
+.nd em .s-u,.nd em .s-p{opacity:0;color:var(--clay);font-weight:500}
+.nd[data-st="use"] em .s-u,.nd[data-st="paid"] em .s-p{opacity:1}
+.nd[data-st] em .s-0{opacity:0}
+.nd.g1{width:250px;margin-left:-125px}
+.nd.root{width:310px;margin-left:-155px;background:var(--clay);color:var(--clay-ink);border-color:transparent;padding:18px 22px 16px}
+.nd.root b{font-size:30px}
+.nd.root span,.nd.root em,.nd.root em i{color:inherit}
+.nd.root span{opacity:.88;min-height:0}
+.nd.root em{border-top-color:color-mix(in srgb,var(--clay-ink) 30%,transparent)}
+.nd.root em .s-p,.nd.root em .s-u{font-weight:600}
+.nd.root::after{inset:-6px;border-radius:21px;border-color:var(--ink)}
+.nowline{margin:22px auto 0;text-align:center;font-size:18px;color:var(--ink-2);min-height:1.6em}
+.nowline b{font-weight:500;color:var(--ink)}
+
+/* written down on Solana */
+.rec .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,90px);align-items:center}
+.rec .lede{margin-top:24px}
+.facts{margin-top:28px;display:grid;gap:15px}
+.facts p{font-size:17px;line-height:1.5;color:var(--ink-2);padding-left:20px;position:relative}
+.facts p::before{content:"";position:absolute;left:0;top:.52em;width:8px;height:8px;border-radius:2px;background:var(--clay)}
+.facts b{font-weight:500;color:var(--ink)}
+.led{padding:26px 34px 14px}
+.led .hd{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px}
+.led .hd .ser{font-size:28px;line-height:1}
+.led .hd small{font-size:15px;color:var(--ink-2)}
+.lr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.9fr);gap:16px;align-items:center;padding:15px 0;border-top:1px solid var(--line);font-size:16.5px;transition:opacity .7s ease,transform .9s var(--ease)}
+.lr.th{font-size:15px;color:var(--ink-2);padding:10px 0}
+.lr b{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;display:flex;align-items:center;gap:10px}
+.lr b .sq{opacity:0;transition:opacity .5s ease}
+.lr.new b .sq{opacity:1}
+.lr span:nth-child(2){color:var(--ink-2)}
+.lr span:nth-child(2) u{text-decoration:none;color:var(--ink)}
+.lr span:last-child{text-align:right;font-variant-numeric:lining-nums tabular-nums;color:var(--ink-2);font-size:15px}
+.led.run .lr:not(.th){opacity:0;transform:translateY(-14px)}
+.led.run[data-s~="r5"] .r5,.led.run[data-s~="r4"] .r4,.led.run[data-s~="r3"] .r3,.led.run[data-s~="r2"] .r2,.led.run[data-s~="r1"] .r1{opacity:1;transform:none}
+
+/* maker page */
+.mp .head{max-width:none;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(30px,5vw,80px);align-items:end}
+.mp .head .lede{margin:0 0 6px}
+.desk{margin-top:clamp(34px,5vh,50px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.95fr);overflow:hidden}
+.desk .pn{position:relative;padding:30px 32px 30px}
+.desk .pn+.pn{border-left:1px solid var(--line)}
+.desk .pn>small{display:block;font-size:15px;color:var(--ink-2)}
+.desk .big{font-family:var(--serif);font-weight:400;font-size:clamp(44px,4.2vw,60px);line-height:1.05;letter-spacing:-.022em;margin-top:6px}
+.desk .big em{font-style:normal;font-size:.42em;letter-spacing:0;margin-left:.3em}
+.bars{display:flex;align-items:flex-end;gap:6px;height:128px;margin-top:26px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;height:calc(var(--h) * 1%);border-radius:4px 4px 0 0;background:var(--ink);opacity:.78;transform-origin:bottom;transition:transform 1.1s var(--ease);transition-delay:calc(var(--i) * 45ms)}
+.bars i:last-child{background:var(--clay);opacity:1}
+.bars+small{margin-top:10px;display:flex!important;justify-content:space-between}
+.srcs{margin-top:16px;display:grid;gap:13px}
+.srcs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:16.5px}
+.srcs div b{font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+.srcs div u{grid-column:1/-1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;text-decoration:none}
+.srcs div u::after{content:"";display:block;height:100%;width:calc(var(--w) * 1%);border-radius:3px;background:var(--ink);opacity:.78;transform-origin:left;transition:transform 1.2s var(--ease);transition-delay:calc(var(--i) * 90ms)}
+.srcs div:first-child u::after{background:var(--clay);opacity:1}
+.desk .out{background:color-mix(in srgb,var(--bg) 60%,transparent);display:flex;flex-direction:column}
+.desk .pays{margin:14px 0 18px}
+.desk .pays p{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2);font-variant-numeric:lining-nums tabular-nums}
+.desk .pays p:first-child{border-top:0}
+.desk .pays b{font-weight:400}
+.desk .pays .new{color:var(--clay);transition:opacity .6s ease,transform .8s var(--ease)}
+.desk .pays .new b{font-weight:500}
+.desk .to{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:15px;color:var(--ink-2)}
+.desk .swap .a{opacity:0;transform:translateY(-8px)}
+.desk.run .bars i{transform:scaleY(0)}
+.desk.run .srcs u::after{transform:scaleX(0)}
+.desk.run[data-s~="grow"] .bars i,.desk.run[data-s~="grow"] .srcs u::after{transform:none}
+.desk.run:not([data-s~="in"]) .swap .a{opacity:1;transform:none}
+.desk.run:not([data-s~="in"]) .swap .z{opacity:0;transform:translateY(8px)}
+.desk.run:not([data-s~="in"]) .pays .new{opacity:0;transform:translateY(-8px)}
+
+/* bounties */
+.bty .head{max-width:none;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(30px,5vw,80px);align-items:end}
+.bty .head .lede{margin:0 0 6px}
+.bl{margin-top:clamp(28px,4vh,40px);border-bottom:1px solid var(--line);position:relative}
+.bn{display:grid;grid-template-columns:minmax(0,1fr) 150px 230px;gap:28px;align-items:center;padding:22px 6px;border-top:1px solid var(--line)}
+.bn .ser{font-size:clamp(24px,2.3vw,31px);line-height:1.15}
+.bn .amt{font-family:var(--serif);font-weight:400;font-size:30px;text-align:right;white-space:nowrap}
+.bn .amt em{font-style:normal;font-size:.5em;margin-left:.3em}
+.bn .stt{display:grid;font-size:16.5px;color:var(--ink-2)}
+.bn .stt span{grid-area:1/1;transition:opacity .5s ease,transform .7s var(--ease)}
+.bn .stt .s2,.bn .stt .s1{opacity:0;transform:translateY(8px)}
+.bn .stt .s3{color:var(--clay);font-weight:500}
+.bn.go .stt .s0{opacity:0;transform:translateY(-8px)}
+.bl.run .bn.go .stt .s3{opacity:0;transform:translateY(8px)}
+.bl.run:not([data-s~="b1"]) .bn.go .stt .s0,.bl.run[data-s~="b1"]:not([data-s~="b2"]) .bn.go .stt .s1,.bl.run[data-s~="b2"]:not([data-s~="b3"]) .bn.go .stt .s2,.bl.run[data-s~="b3"] .bn.go .stt .s3{opacity:1;transform:none}
+.bn.go .amt{transition:opacity .7s ease}
+.bn.go .amt{opacity:.4}
+.bl.run:not([data-s~="b3"]) .bn.go .amt{opacity:1}
+
+/* close */
+.close{position:relative;min-height:max(520px,72svh);display:grid;place-items:center;text-align:center;overflow:hidden;background:linear-gradient(to bottom,var(--bg) 0%,var(--blush) 48%,var(--straw) 80%,var(--bg) 100%)}
+.close .m1{bottom:24%;height:30%}
+.close .m3{bottom:2%;height:50%}
+.close .in{position:relative;z-index:2;padding:0 var(--pad)}
+.close h2{font-size:clamp(46px,6.6vw,100px);letter-spacing:-.03em}
+.close .btn{margin-top:38px}
+
+
+@media (max-width:1100px){
+  .story{grid-template-columns:1fr 1fr}
+  .fr+.fr .pic::before{display:none}
+  .nd{width:150px;margin-left:-75px;padding:12px 12px 10px}
+  .nd b{font-size:19px}
+  .nd span{display:none}
+  .nd.g1{width:200px;margin-left:-100px}
+  .fam{height:500px}
+  .desk{grid-template-columns:1fr 1fr}
+  .desk .out{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+  .bn{grid-template-columns:minmax(0,1fr) 120px 190px;gap:18px}
+}
+@media (max-width:900px){
+  .sec{padding:38px 0}
+  .ptop{min-height:0;padding:104px var(--pad) 0;display:flex;flex-direction:column;align-items:stretch}
+  .ptop .ph{order:2}
+  .ptop .in{max-width:none}
+  .fam{height:auto}
+  .ptop .ph{position:relative;width:auto;height:80vw;flex:none;margin:26px calc(var(--pad) * -1) 0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 98%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 98%)}
+  .ptop .ph img{object-position:88% 70%}
+  .ptop .melt{height:24%}
+  .ptop .m3{display:none}
+  .how .head,.mp .head,.bty .head,.rec .wrap,.trip,.faq .wrap{grid-template-columns:minmax(0,1fr);gap:20px}
+  .qa summary{font-size:21px;padding:16px 40px 16px 0}
+  .qa p{padding-right:0;font-size:16.5px}
+  .story{grid-template-columns:minmax(0,1fr);gap:26px}
+  .fr .pic{height:250px}
+  .fam{height:auto;margin-top:26px}
+  .fam svg{display:none}
+  .nd,.nd.g1,.nd.root{display:block;position:relative;left:auto;top:auto;width:calc(100% - var(--g) * 24px);margin:0 0 10px calc(var(--g) * 24px);padding:13px 16px 11px}
+  .nd:hover{transform:none}
+  .nd b{font-size:22px}
+  .nd span{display:block;min-height:0}
+  .nd:not(.root)::before{content:"";position:absolute;inset:auto;left:-13px;top:-11px;width:13px;height:calc(50% + 11px);background:none;mix-blend-mode:normal;border-radius:0 0 0 8px;border-left:1px solid var(--ink);border-bottom:1px solid var(--ink);opacity:.34}
+  .nowline{font-size:16.5px;text-align:left;margin-top:16px}
+  .led{padding:20px 20px 8px}
+  .lr{grid-template-columns:1fr 1fr;gap:4px 12px;padding:13px 0}
+  .lr span:last-child{display:none}
+  .lr b{font-size:21px}
+  .desk{grid-template-columns:minmax(0,1fr)}
+  .desk .pn{padding:24px 22px}
+  .desk .pn+.pn{border-left:0;border-top:1px solid var(--line)}
+  .desk .to{margin-top:20px}
+  .bn{grid-template-columns:1fr auto;gap:6px 14px;padding:18px 0}
+  .bn .ser{grid-column:1/-1;font-size:23px}
+  .bn .amt{text-align:left;font-size:25px;order:2}
+  .bn .stt{order:3;text-align:right;align-self:center}
+}
+p{text-wrap:pretty}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Ferus home"><span id="logo"></span></a>
+  <nav class="nav" aria-label="Main"><a href="/use">Use</a><a href="/make">Make</a><a href="/earn" aria-current="page">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/token">$FERUS</a></nav>
+  <div class="tools">
+    <a class="ic" href="https://github.com/" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a class="ic" href="https://x.com/" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <button class="ic theme" id="theme" aria-label="Change theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5h18M7 17.5a5 5 0 0 1 10 0M12 6.5v2.4M4.9 9.6l1.7 1.7M19.1 9.6l-1.7 1.7"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z"/></svg>
+    </button>
+    <a class="btn btn-line buy" href="/token">Buy $FERUS</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="ptop">
+  <div class="ph" aria-hidden="true"><img class="day" src="/hero-day.jpg" alt=""><img class="night" src="/hero-night.jpg" alt="" fetchpriority="low"></div>
+  <div class="melt"></div>
+  <div class="mist m3" aria-hidden="true"></div>
+  <div class="in">
+    <h1><span class="l"><span>You are paid</span></span><span class="l"><span>each time your AI</span></span><span class="l"><span>is used.</span></span></h1>
+    <p class="lede">And each time somebody uses an AI that was built on yours. The family tree is written down on Solana, and the USDC goes straight into your wallet.</p>
+    <div class="cta"><a class="btn btn-fill" href="/app/make">Make yours <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></div>
+  </div>
+</section>
+
+<section class="sec how" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-r>Somebody builds on yours, and you are paid too.</h2>
+      <p class="lede" data-r style="--d:1">An AI on Ferus can be the base of another one. When the new one is used, the AIs it grew from are paid as well. Here is the whole story in four steps.</p>
+    </div>
+    <div class="story" id="story" data-r style="--d:2">
+      <div class="fr">
+        <div class="pic"><div class="sheet mn a"><b>Straight Talk</b><small>yours</small></div><span class="tag">0.05 USDC per use</span></div>
+        <p class="cap"><b>You make Straight Talk</b>You describe it, publish it and set its price per use.</p>
+      </div>
+      <div class="fr">
+        <div class="pic"><div class="sheet mn a"><b>Straight Talk</b><small>yours</small></div><i class="ln"></i><div class="sheet mn b hot"><b>Pitch Doctor</b><small>built on Straight Talk</small></div></div>
+        <p class="cap"><b>Somebody builds on it</b>Another maker makes Pitch Doctor on top of yours. The link between the two is recorded.</p>
+      </div>
+      <div class="fr">
+        <div class="pic"><div class="sheet mn a"><b>Straight Talk</b><small>yours</small></div><i class="ln"></i><div class="sheet mn b hot"><b>Pitch Doctor</b><small>in use now</small></div><span class="me">Fix my pitch.</span></div>
+        <p class="cap"><b>Somebody else uses theirs</b>A person you have never met asks Pitch Doctor a question and pays for it.</p>
+      </div>
+      <div class="fr">
+        <div class="pic" id="f4"><div class="sheet mn a hot"><b>Straight Talk</b><small>paid</small></div><i class="ln hot"></i><div class="sheet mn b"><b>Pitch Doctor</b><small>paid</small></div><span class="dot"></span></div>
+        <p class="cap"><b>You are paid too</b>The payment travels up to every AI that Pitch Doctor grew from. That includes yours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec treesec" id="tree">
+  <div class="wrap">
+    <div class="head mid">
+      <h2 data-r>Every AI built on yours pays you when it is used.</h2>
+      <p class="lede" data-r style="--d:1">This is the family of Straight Talk. Three AIs were built on it and five more on those. Pick any of them to see where its payment goes.</p>
+    </div>
+    <div class="fam" id="fam" data-r style="--d:2" aria-label="The family tree of Straight Talk. A payment travels from the AI that is used up to every AI it grew from.">
+      <svg aria-hidden="true"></svg>
+      <button type="button" class="sheet nd root" data-id="0" data-up="-1" style="--x:50%;--y:0px;--g:0"><b>Straight Talk</b><span>Reviews plans. Says what is wrong.</span><em><i class="s-0">Yours</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd g1" data-id="1" data-up="0" style="--x:19.5%;--y:190px;--g:1"><b>Pitch Doctor</b><span>Fixes a pitch, line by line.</span><em><i class="s-0">Built on Straight Talk</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd" data-id="4" data-up="1" style="--x:9.4%;--y:380px;--g:2"><b>Seed Round</b><span>Plays the investor you are about to meet.</span><em><i class="s-0">Built on Pitch Doctor</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd" data-id="5" data-up="1" style="--x:29.7%;--y:380px;--g:2"><b>Cold Read</b><span>Reads your pitch the way a stranger would.</span><em><i class="s-0">Built on Pitch Doctor</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd g1" data-id="2" data-up="0" style="--x:50%;--y:190px;--g:1"><b>Deck Coach</b><span>Tells you which slides to cut.</span><em><i class="s-0">Built on Straight Talk</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd" data-id="6" data-up="2" style="--x:50%;--y:380px;--g:2"><b>Slide Surgeon</b><span>Rebuilds a deck one slide at a time.</span><em><i class="s-0">Built on Deck Coach</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd g1" data-id="3" data-up="0" style="--x:80.5%;--y:190px;--g:1"><b>Second Opinion</b><span>Argues the other side of any plan.</span><em><i class="s-0">Built on Straight Talk</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd" data-id="7" data-up="3" style="--x:70.3%;--y:380px;--g:2"><b>Plain Terms</b><span>Turns a contract into plain words.</span><em><i class="s-0">Built on Second Opinion</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <button type="button" class="sheet nd" data-id="8" data-up="3" style="--x:90.6%;--y:380px;--g:2"><b>Red Pen</b><span>Marks every weak sentence in a text.</span><em><i class="s-0">Built on Second Opinion</i><i class="s-u">In use now, paid</i><i class="s-p">Paid</i></em></button>
+      <span class="dot"></span>
+    </div>
+    <p class="nowline" id="nowline"><b>Seed Round</b> is being used. Its payment also reaches <b>Pitch Doctor</b> and <b>Straight Talk</b>.</p>
+  </div>
+</section>
+
+<section class="sec rec" id="record">
+  <div class="wrap">
+    <div>
+      <h2 data-r>The family tree is written down on Solana.</h2>
+      <p class="lede" data-r style="--d:1">When somebody builds on your AI, the link between the two is recorded on Solana. Payments follow that record, which is how a use far down the tree still finds you.</p>
+      <div class="facts" data-r style="--d:2">
+        <p><b>Recorded when it is published.</b> You do not have to do or sign anything.</p>
+        <p><b>Open to read.</b> Anyone can see which AI grew from which.</p>
+        <p><b>Nobody has to keep track.</b> Every payment follows the record.</p>
+      </div>
+    </div>
+    <div class="sheet led" id="led" data-r style="--d:1" aria-label="The record of which AI was built on which.">
+      <div class="hd"><span class="ser">Family record</span><small>on Solana</small></div>
+      <div class="lr th"><span>AI</span><span>Built on</span><span>Record</span></div>
+      <div class="lr r5 new"><b><i class="sq"></i>Red Pen</b><span>Second Opinion</span><span>6pTz...f4Ko</span></div>
+      <div class="lr r4"><b>Second Opinion</b><span>Straight Talk</span><span>2hXe...9uBn</span></div>
+      <div class="lr r3"><b>Seed Round</b><span>Pitch Doctor</span><span>9dLm...x7Qa</span></div>
+      <div class="lr r2"><b>Deck Coach</b><span>Straight Talk</span><span>8mRv...c1Lp</span></div>
+      <div class="lr r1"><b>Pitch Doctor</b><span>Straight Talk</span><span>4Kq9...tW2e</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec mp" id="page">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-r>Your maker page shows every use, and the money is already in your wallet.</h2>
+      <p class="lede" data-r style="--d:1">One page for each AI you made. It shows how often it was used, whether people asked it directly or through an AI built on it, and each payment with its Solana transaction.</p>
+    </div>
+    <div class="sheet desk" id="desk" data-r style="--d:2" aria-label="The maker page of Straight Talk: uses, where they came from, and the last payments that went into the maker's wallet.">
+      <div class="pn">
+        <small>Straight Talk, uses this week</small>
+        <div class="big">1,284</div>
+        <div class="bars" aria-hidden="true"><i style="--h:34;--i:0"></i><i style="--h:41;--i:1"></i><i style="--h:38;--i:2"></i><i style="--h:52;--i:3"></i><i style="--h:47;--i:4"></i><i style="--h:60;--i:5"></i><i style="--h:57;--i:6"></i><i style="--h:66;--i:7"></i><i style="--h:62;--i:8"></i><i style="--h:74;--i:9"></i><i style="--h:71;--i:10"></i><i style="--h:83;--i:11"></i><i style="--h:88;--i:12"></i><i style="--h:100;--i:13"></i></div>
+        <small><span>Two weeks ago</span><span>Today</span></small>
+      </div>
+      <div class="pn">
+        <small>Where the uses came from</small>
+        <div class="srcs">
+          <div><span>Asked directly</span><b>412</b><u style="--w:100;--i:0"></u></div>
+          <div><span>Through Pitch Doctor</span><b>318</b><u style="--w:77;--i:1"></u></div>
+          <div><span>Through Seed Round</span><b>207</b><u style="--w:50;--i:2"></u></div>
+          <div><span>Through Deck Coach</span><b>164</b><u style="--w:40;--i:3"></u></div>
+          <div><span>Through the other five</span><b>183</b><u style="--w:44;--i:4"></u></div>
+        </div>
+      </div>
+      <div class="pn out">
+        <small>Paid to you this week</small>
+        <div class="big swap"><span class="a">41.35<em>USDC</em></span><span class="z">41.50<em>USDC</em></span></div>
+        <div class="pays" aria-hidden="true">
+          <p class="new"><span>Just now</span><b>5hQn...v9Rk</b></p>
+          <p><span>09:41</span><b>2mTe...w4Hs</b></p>
+          <p><span>09:12</span><b>4bXa...n7Jc</b></p>
+          <p><span>08:55</span><b>3pLd...k2Yv</b></p>
+        </div>
+        <div class="to" id="to"><span>In your wallet</span><span>7xKp...3Fq</span></div>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec bty" id="bounties">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-r>Somebody asks for an AI and approves a prize for it.</h2>
+      <p class="lede" data-r style="--d:1">That is a bounty. Makers build for it, and the first AI that does the job wins. The prize stays in the wallet of the person who asked until then, so its page shows if the wallet covers it right now.</p>
+    </div>
+    <div class="bl" id="bl">
+      <div class="bn" data-r><span class="ser">Read a lease and list every cost in it.</span><span class="amt">60<em>USDC</em></span><div class="stt"><span class="s0">Open</span></div></div>
+      <div class="bn go" data-r><span class="ser">Check a pitch deck for the ten usual mistakes.</span><span class="amt" id="b-amt">75<em>USDC</em></span><div class="stt"><span class="s0">Open</span><span class="s1">Two makers are building</span><span class="s2">Slide Surgeon did the job</span><span class="s3">Paid to the maker of Slide Surgeon</span></div></div>
+      <div class="bn" data-r><span class="ser">Turn a recorded meeting into a task list.</span><span class="amt">40<em>USDC</em></span><div class="stt"><span class="s0">Open</span></div></div>
+      <div class="bn" data-r><span class="ser">Plan a week of dinners from what is in the fridge.</span><span class="amt">25<em>USDC</em></span><div class="stt"><span class="s0">Open</span></div></div>
+      <span class="dot"></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="questions">
+  <div class="wrap">
+    <div><h2 data-r>Questions about getting paid.</h2><p class="lede" data-r style="--d:1">Short answers. The pages in the menu go deeper.</p></div>
+    <div class="qa" data-r style="--d:1">
+      <details open><summary>When am I paid?</summary><p>Each time your AI is used, and each time somebody uses an AI that was built on yours. Every use shows on your maker page.</p></details>
+      <details><summary>How much will I earn?</summary><p>That depends on your price and on how many people find your AI useful. No income is promised.</p></details>
+      <details><summary>What do I do when somebody builds on mine?</summary><p>Nothing. The link is recorded on Solana when theirs is published, and payments follow that record.</p></details>
+      <details><summary>How does the money reach me?</summary><p>Straight from the wallet of the person who paid into yours, in USDC. Ferus gathers small uses and pays them together, so it can take a little while. There is nothing to collect.</p></details>
+      <details><summary>Who sets the price?</summary><p>You do. It is a price per use in USDC, and you can change it.</p></details>
+      <details><summary>How does a bounty work?</summary><p>Somebody describes an AI they need and approves a prize for it. The first AI that does the job is paid from their wallet, after a waiting time in which Ferus can turn down a win that was not honest. The prize is approved, not locked, so a wallet that is emptied cannot pay until it is filled again.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="start">
+  <div class="mist m1" aria-hidden="true"></div>
+  <div class="mist m3" aria-hidden="true"></div>
+  <div class="in">
+    <h2 data-r>Make the first one.</h2>
+    <a class="btn btn-fill" href="/app/make" data-r style="--d:2">Make yours <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand" href="/"><i></i>Ferus</a>
+    <span>Uncensored AI on Solana.</span>
+    <nav aria-label="Footer"><a href="/use">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/tested">Tested</a><a href="/token">$FERUS</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/risk">Risk</a><a href="https://github.com/">GitHub</a><a href="https://x.com/">X</a></nav>
+    <p>Ferus is new software and $FERUS is a token, not an investment. Nothing here is financial advice. Use both at your own risk.</p>
+  </div>
+</footer>
+
+<script src="/links.js"></script>
+<script src="/ferus.js"></script>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches||/settle/.test(location.search);
+
+  /* words that arrive one by one */
+  $$('[data-w]').forEach(function(el){
+    var sup=el.querySelector('sup'), tail=sup?sup.outerHTML:''; if(sup)sup.remove();
+    var w=el.textContent.trim().split(' '); el.innerHTML=w.map(function(x,i){return '<span style="--i:'+i+'">'+x+(i===w.length-1?tail:'')+'</span>'}).join(' ');
+  });
+
+  /* a figure that plays its steps while it is on screen, and rests complete otherwise */
+  function scene(el,steps,rest,reset){
+    if(still)return;
+    var ts=[],on=false;
+    function stop(){ts.forEach(clearTimeout);ts=[]}
+    function run(){
+      stop(); el.classList.add('run'); el.setAttribute('data-s',''); if(reset)reset();
+      var at=0;
+      steps.forEach(function(s){at+=s[0];ts.push(setTimeout(function(){el.setAttribute('data-s',(el.getAttribute('data-s')+' '+s[1]).trim()); if(s[2])s[2]()},at))});
+      ts.push(setTimeout(run,at+rest));
+    }
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting&&!on){on=true;ts.push(setTimeout(run,500))}
+      else if(!e.isIntersecting&&on){on=false;stop()}
+    })},{threshold:.35}).observe(el);
+  }
+  /* the payment: a clay square that travels through points inside a figure */
+  function centre(el,box){var a=el.getBoundingClientRect(),b=box.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top]}
+  function fly(dot,pts,ms){
+    if(!dot.offsetParent)return;
+    var kf=pts.map(function(p,i){return {transform:'translate3d('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px,0)',opacity:(i===0||i===pts.length-1)?0:1,offset:i/(pts.length-1)}});
+    if(kf.length===2){kf.splice(1,0,{opacity:1,offset:.12},{opacity:1,offset:.88})}
+    dot.animate(kf,{duration:ms,easing:'cubic-bezier(.45,.05,.3,1)'});
+  }
+  function along(path,box,n,rev){
+    var L=path.getTotalLength(),vb=path.ownerSVGElement.viewBox.baseVal,w=box.clientWidth,h=box.clientHeight,out=[];
+    for(var i=0;i<=n;i++){var p=path.getPointAtLength(L*(rev?1-i/n:i/n));out.push([p.x/vb.width*w,p.y/vb.height*h])}
+    return out;
+  }
+
+
+  var small=window.matchMedia('(max-width:900px)');
+
+  /* how it works: four frames, the payment climbs in the last one */
+  var f4=$('#f4');
+  scene($('#story'),[[300,'f1'],[2600,'f2'],[2800,'f3'],[2800,'f4',function(){fly($('.dot',f4),[centre($('.b',f4),f4),centre($('.a',f4),f4)],1500)}]],3600);
+
+  /* the family tree */
+  var fam=$('#fam'), svg=$('svg',fam), nds=$$('.nd',fam), byId={}, edge={}, fdot=$('.dot',fam), nowline=$('#nowline'), tt=[], famOn=false, order=[4,7,6,5,8,2,1,3], oi=0;
+  nds.forEach(function(n){byId[n.getAttribute('data-id')]=n});
+  function up(id){return +byId[id].getAttribute('data-up')}
+  function nm(id){return '<b>'+$('b',byId[id]).textContent+'</b>'}
+  function draw(){
+    var W=fam.clientWidth,H=fam.clientHeight,B=fam.getBoundingClientRect(),d='';
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    nds.forEach(function(n){
+      var id=n.getAttribute('data-id'),p=up(id); if(p<0)return;
+      var a=byId[p].getBoundingClientRect(),b=n.getBoundingClientRect();
+      var x1=a.left+a.width/2-B.left,y1=a.bottom-B.top+(p===0?6:0),x2=b.left+b.width/2-B.left,y2=b.top-B.top,m=(y1+y2)/2;
+      d+='<path data-c="'+id+'" d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' C'+x1.toFixed(1)+' '+m.toFixed(1)+' '+x2.toFixed(1)+' '+m.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'"/>';
+    });
+    svg.innerHTML=d; $$('path',svg).forEach(function(p){edge[p.getAttribute('data-c')]=p});
+  }
+  function clearTree(){tt.forEach(clearTimeout);tt=[];nds.forEach(function(n){n.removeAttribute('data-st')});for(var k in edge)edge[k].classList.remove('live')}
+  function chain(id){var c=[];while(up(id)>=0){id=up(id);c.push(id)}return c}
+  function say(id){
+    var c=chain(id);
+    nowline.innerHTML=!c.length?nm(id)+' is being used. You are paid.':nm(id)+' is being used. Its payment also reaches '+c.map(nm).join(' and ')+'.';
+  }
+  function pts(p,n){var L=p.getTotalLength(),o=[];for(var i=0;i<=n;i++){var q=p.getPointAtLength(L*(1-i/n));o.push([q.x,q.y])}return o}
+  function pay(id,instant){
+    clearTree(); say(id);
+    var c=chain(id), cur=id, at=0;
+    byId[id].setAttribute('data-st','use');
+    c.forEach(function(pid){
+      var from=cur, wait=at;
+      if(instant){edge[from]&&edge[from].classList.add('live');byId[pid].setAttribute('data-st','paid')}
+      else tt.push(setTimeout(function(){
+        if(edge[from]){edge[from].classList.add('live'); if(svg.clientWidth)fly(fdot,pts(edge[from],12),1150)}
+        tt.push(setTimeout(function(){byId[pid].setAttribute('data-st','paid')},1050));
+      },wait+500));
+      cur=pid; at+=1250;
+    });
+    return at;
+  }
+  function loop(){ if(!famOn)return; var t=pay(order[oi++%order.length]); tt.push(setTimeout(loop,t+3600)) }
+  draw();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw(); if(still)pay(4,true)});
+  var rz; addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){draw(); if(still)pay(4,true)},150)});
+  if(still)pay(4,true);
+  else{
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting&&!famOn){famOn=true;draw();tt.push(setTimeout(loop,900))}
+      else if(!e.isIntersecting&&famOn){famOn=false;tt.forEach(clearTimeout);tt=[]}
+    })},{threshold:.3}).observe(fam);
+  }
+  nds.forEach(function(n){n.addEventListener('click',function(){
+    var id=+n.getAttribute('data-id'); if(still){pay(id,true);return}
+    var t=pay(id); tt.push(setTimeout(loop,t+6000));
+  })});
+
+  /* the record */
+  scene($('#led'),[[500,'r1'],[900,'r2'],[900,'r3'],[900,'r4'],[1500,'r5']],6000);
+
+  /* maker page */
+  var desk=$('#desk'), out=$('.out',desk);
+  scene(desk,[[300,'grow'],[3600,'paid',function(){fly($('.dot',out),[centre($('.new',out),out),centre($('#to',out),out)],1300)}],[700,'in']],6200);
+
+  /* bounties */
+  var bl=$('#bl');
+  scene(bl,[[1800,'b1'],[2600,'b2'],[2400,'b3',function(){var g=$('.bn.go',bl);fly($('.dot',bl),[centre($('#b-amt'),bl),centre($('.stt',g),bl)],1200)}]],5600);
+})();
+</script>
+</body>
+</html>

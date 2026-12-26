@@ -1,0 +1,30 @@
+# working notes and design sources
+designs/
+private/
+# secrets and wallets
+.env
+.env.*
+!.env.example
+*.keypair.json
+wallets/
+# builds
+node_modules/
+.next/
+dist/
+target/
+*.tsbuildinfo
+next-env.d.ts
+# databases and local chain files
+*.db
+*.db-wal
+*.db-shm
+data/
+test-ledger/
+.local/
+# system
+.DS_Store
+._*
+*.log
+tests/.run/
+# notes written by the build tools
+AGENTS.md

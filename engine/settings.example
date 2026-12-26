@@ -1,0 +1,40 @@
+# Everything the engine needs to know. Money settings have no fallback: without them it does not start.
+PORT=8921
+DATA_DIR=/data
+SITE=https://
+SOLANA_RPC=
+# A node people's browsers may use through this server. Empty means the same one.
+PUBLIC_RPC=
+PROGRAM=
+USDC=
+# The settle account as a list of 64 numbers. It can only charge inside what people allowed.
+SETTLER_WALLET=
+
+# Hosts. At least one. A second one is what takes over when the first is down.
+HOST_VENICE_TOKEN=
+HOST_NANOGPT_TOKEN=
+HOST_REDPILL_TOKEN=
+HOST_CHUTES_TOKEN=
+
+# Hundredths of a percent on top of what hosts charge, and for answers that failed. PER_USE is millionths of a USDC.
+MARGIN=
+RESERVE=
+PER_USE=
+# The most one wallet may have answered and not paid yet, in millionths of a USDC. FIRST_OPEN is for a wallet that never paid.
+MOST_OPEN=
+FIRST_OPEN=
+
+# Seconds between two settlements of the same wallet.
+SETTLE_EVERY=600
+PRIORITY_FEE=10000
+# How many proxies of our own stand in front of this server.
+PROXIES=1
+AT_ONCE=200
+JOBS_AT_ONCE=4
+
+# Only after the token is set on Solana.
+KEEPER_WALLET=
+KEEPER_SWAP=
+PERK_FRONT=
+PERK_SIDE=
+PERK_ROOM=

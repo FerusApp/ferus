@@ -1,0 +1,29 @@
+[package]
+name = "ferus-program"
+version = "0.1.0"
+edition = "2021"
+description = "Approved limits, family lines, jobs and bounties of Ferus on Solana"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+name = "ferus_program"
+
+[features]
+default = []
+# Shortens every waiting time to seconds so a local validator can run the whole story. Never used for a real deploy.
+short-waits = []
+
+[dependencies]
+pinocchio = { version = "0.12.0", features = ["cpi"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
