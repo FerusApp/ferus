@@ -368,3 +368,22 @@ test('strange calls get a clean answer', async () => {
   assert.ok(busy > 10);
   await end();
 });
+test('the prices anybody can read are the ones people are charged by', async () => {
+  const { call, person, end } = await engine();
+  const list = (await call('GET', '/api/prices')).json;
+  assert.equal(list.models.length, 6);
+  assert.deepEqual(list.sizes.map((s: { id: string }) => s.id), ['question', 'page', 'document']);
+  const p = await person();
+  for (const m of list.models) {
+    assert.ok(BigInt(m.price.question) > 0n && BigInt(m.price.page) >= BigInt(m.price.question), m.id);
+    assert.ok(BigInt(m.search.question) > BigInt(m.price.question), 'looking something up costs more');
+    for (const s of list.sizes) for (const search of [false, true]) {
+      const said = (search ? m.search : m.price)[s.id];
+      const r = await call('POST', '/api/price', { model: m.id, search, turns: [{ role: 'user', text: 'x'.repeat(s.letters) }] }, p.t);
+      if (said === null) assert.notEqual(r.status, 200); else assert.equal(r.json.shown, said, `${m.id} ${s.id}`);
+    }
+  }
+  assert.ok(list.pictures.length === 3 && list.pictures.every((x: { price: string }) => BigInt(x.price) > 0n));
+  assert.ok(BigInt(list.aloud.price) > 0n);
+  await end();
+});

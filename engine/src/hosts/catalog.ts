@@ -39,7 +39,7 @@ export const MODELS: Model[] = [
   },
   {
     id: 'qwen4-35b-uncensored', name: 'Qwen4 35B Uncensored', from: 'Alibaba', weights: 'https://huggingface.co/PhalaCloud/Qwen4-35B-A3B-Uncensored-LoRA',
-    about: 'Small, fast and the lowest price. Good for short answers and drafts.', sees: false, thinks: true, effort: 'none', context: 262_144,
+    about: 'Small, fast and low in price. Good for short answers and drafts.', sees: false, thinks: true, effort: 'none', context: 262_144,
     homes: [home('redpill', 'phala/qwen4-35b-a3b-uncensored', 0.06, 0.36), home('nanogpt', 'qwen/qwen4-35b-a3b-uncensored', 0.1, 0.6)],
   },
   {

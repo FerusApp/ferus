@@ -86,7 +86,7 @@ export default function Page() {
             All amounts are whole millionths of a USDC. Your USDC stays in your own wallet. You approve the most this service may take from it for what
             you use, and until when. The program on Solana takes each use from there and pays the makers and the service in the same step.
             Uses are charged together every few minutes, and a new use only starts when your wallet and your limit still cover it next to
-            everything that is open.
+            everything that is open. What a use costs at most is on the <Link href="/prices">prices page</Link>, for every model and read live.
           </p>
           {show('limit')}
           <ul>

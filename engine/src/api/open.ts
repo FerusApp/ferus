@@ -13,6 +13,7 @@ import type { Message, ToolShape } from '../hosts/types.ts';
 import { publicSpec, type BountySpec, type EntryResult } from '../jobs/board.ts';
 import { readUsdc, showUsdc } from '../money.ts';
 import { listen, listenCeiling, picture, pictureCeiling, priceOf, speak, speakCeiling } from '../paid.ts';
+import { prices, type PriceList } from '../prices.ts';
 import { relay, relayPrice, type Relay } from '../relay.ts';
 import { store, shownFor, type Sort } from '../store.ts';
 import { DONE, Refused, stream, type Call, type Route } from './http.ts';
@@ -69,6 +70,8 @@ export function openRoutes(e: Engine): Route[] {
     };
   };
 
+  let list: { at: number; is: Promise<PriceList> } | null = null;
+
   const pages: Route[] = [
     R('GET', '/health', () => ({ ok: true })),
     R('GET', '/api/info', async () => {
@@ -82,6 +85,11 @@ export function openRoutes(e: Engine): Route[] {
         // Says nothing about a token as long as there is none.
         token: c.tokenSet ? { mint: c.tokenMint, program: c.tokenProgram, lock: String(c.lockAmount), decimals: pots.tokenDecimals, burned: String(pots.burnedTokens), cheatBurned: String(pots.cheatBurned), locked: String(pots.locked), perks: await e.perks.shown(), burns: db.prepare('SELECT tx, tokens, at FROM burns ORDER BY at DESC LIMIT 20').all() } : null,
       };
+    }),
+    // The same for everybody, so it is worked out at most every twenty seconds. A failure is not kept.
+    R('GET', '/api/prices', () => {
+      if (!list || Date.now() - list.at > 20_000) { const is = prices(shop, e.router.isUp); list = { at: Date.now(), is }; is.catch(() => { list = null; }); }
+      return list.is;
     }),
     R('GET', '/api/store', async (c) => {
       const s = c.url.searchParams;
