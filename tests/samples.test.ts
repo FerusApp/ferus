@@ -1,7 +1,8 @@
 /**
  * Every code sample of the documentation, run for real against a whole Ferus with the program in memory and stand-in hosts.
- * The text that runs is the text the page shows. Only two addresses are swapped, the one of Ferus and the one of the Solana
- * node, and an access token and a wallet file are put in the environment.
+ * The text that runs is the text the page shows. Only addresses are swapped, the one of Ferus and the one of the Solana node,
+ * and an access token and a wallet file are put in the environment. The Python package knows the real program by heart, so there
+ * the program and the coin of this test are named as well.
  */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -24,6 +25,9 @@ const run = join(root, 'tests', '.run');
 const went = promisify(execFile);
 const FERUS = 'https://ferus.app';
 const NODE = 'https://api.mainnet-beta.solana.com';
+/** Python needs the one package that signs. On a machine without it these samples are left out, but never where the checks run. */
+const PYTHON = process.env.FERUS_PYTHON ?? 'python3';
+const python = process.env.CI ? true : await promisify(execFile)(PYTHON, ['-c', 'import cryptography']).then(() => true, () => false);
 
 before(up);
 after(async () => { await down(); await bench.close(); });
@@ -67,8 +71,14 @@ test('every code sample in the documentation runs', async (t) => {
 
   try {
     for (const s of SAMPLES) {
-      await t.test(s.id, async () => {
+      await t.test(s.id, { skip: s.kind === 'python' && !python ? 'needs Python with the package cryptography' : false }, async () => {
         const code = s.code.replaceAll(FERUS, serverUrl).replaceAll(NODE, nodeUrl);
+        if (s.id === 'py-install') {
+          const put = readFileSync(join(root, 'packages', 'python', 'pyproject.toml'), 'utf8');
+          assert.match(put, /^name = "ferus"$/m);
+          assert.match(s.code, /"ferus @ git\+https:\/\/github\.com\/FerusApp\/ferus#subdirectory=packages\/python"$/);
+          return;
+        }
         if (s.kind === 'shell') {
           const name = /npm install (\S+)/.exec(s.code)?.[1] ?? /npx (\S+)/.exec(s.code)?.[1];
           assert.ok(name, 'a command that names a package');
@@ -85,12 +95,13 @@ test('every code sample in the documentation runs', async (t) => {
           assert.ok(put.scripts?.build, 'the box is built into the website');
           return;
         }
-        const file = join(run, `${s.id}.mjs`);
-        writeFileSync(file, `${code}\n`);
-        const { stdout } = await went(process.execPath, ['--conditions=source', file], {
+        const py = s.kind === 'python';
+        const file = join(run, `${s.id}.${py ? 'py' : 'mjs'}`);
+        writeFileSync(file, `${py ? code.replace(`url="${serverUrl}"`, `url="${serverUrl}", rpc="${nodeUrl}", program="${w.id}", usdc="${w.usdc}"`) : code}\n`);
+        const { stdout } = await went(py ? PYTHON : process.execPath, py ? [file] : ['--conditions=source', file], {
           cwd: root,
           timeout: 120_000,
-          env: { ...process.env, FERUS_TOKEN: token, FERUS_WALLET: join(run, 'wallet.json') },
+          env: { ...process.env, FERUS_TOKEN: token, FERUS_WALLET: join(run, 'wallet.json'), PYTHONPATH: join(root, 'packages', 'python', 'src'), PYTHONDONTWRITEBYTECODE: '1' },
         });
         assert.ok(stdout.length > 0, 'a sample says something');
       });

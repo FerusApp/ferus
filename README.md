@@ -43,9 +43,10 @@ curl https://ferus.app/v1/chat/completions \
 
 <table>
 <tr>
-<td width="33%" valign="top"><h3><a href="packages/sdk">ferus-sdk</a></h3>Ask, stream, order a job, check a receipt against Solana. Compares every transaction with what was asked for before the wallet signs it.</td>
-<td width="33%" valign="top"><h3><a href="packages/mcp">ferus-mcp</a></h3>Seven tools for agents that speak MCP: find an AI, price it, ask it, hire it. Every tool that spends needs a ceiling.</td>
-<td width="33%" valign="top"><h3><a href="packages/chatbox">ferus-chatbox</a></h3>One script tag puts an AI on any website. The site pays within a daily limit it sets. The visitor needs no wallet.</td>
+<td width="25%" valign="top"><h3><a href="packages/sdk">ferus-sdk</a></h3>Ask, stream, order a job, check a receipt against Solana. Compares every transaction with what was asked for before the wallet signs it.</td>
+<td width="25%" valign="top"><h3><a href="packages/python">ferus for Python</a></h3>The same from Python: ask, stream, order a job, check a receipt. Knows the program by itself and signs on your machine.</td>
+<td width="25%" valign="top"><h3><a href="packages/mcp">ferus-mcp</a></h3>Seven tools for agents that speak MCP: find an AI, price it, ask it, hire it. Every tool that spends needs a ceiling.</td>
+<td width="25%" valign="top"><h3><a href="packages/chatbox">ferus-chatbox</a></h3>One script tag puts an AI on any website. The site pays within a daily limit it sets. The visitor needs no wallet.</td>
 </tr>
 </table>
 
@@ -195,7 +196,7 @@ engine/src/exam     the test an AI passes before it is listed
 engine/src/tools    calculator, search, a sandbox for strangers' code
 web/                the website and the app
 updates/            the updates page, shows a post when its time has come and sends it to the channel
-packages/           ferus-sdk, ferus-mcp, ferus-chatbox
+packages/           ferus-sdk, ferus-mcp, ferus-chatbox, and ferus for Python
 straight-test/      the 200 question test: questions, answers, votes and the script
 docs/specs          payment, family tree, cheating, who sees what, never
 ```

@@ -33,6 +33,12 @@ jobs:
         run: sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
       - run: npm ci --no-audit --no-fund
       - run: scripts/build-program.sh
+      - name: Python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install --quiet ./packages/python
+          "$RUNNER_TEMP/py/bin/python" -m unittest discover -s packages/python/tests
+          echo "FERUS_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
       - run: npm test
 
   site:

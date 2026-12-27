@@ -13,6 +13,9 @@ node_modules/
 dist/
 target/
 *.tsbuildinfo
+__pycache__/
+*.egg-info/
+packages/python/build/
 next-env.d.ts
 # databases and local chain files
 *.db

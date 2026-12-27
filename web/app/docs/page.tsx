@@ -14,6 +14,7 @@ const PARTS = [
   ['money', 'Money'],
   ['receipts', 'Receipts and proof'],
   ['jobs', 'Whole jobs'],
+  ['python', 'In Python'],
   ['site', 'On your own website'],
   ['errors', 'When something goes wrong'],
   ['solana', 'The program on Solana'],
@@ -39,11 +40,12 @@ export default function Page() {
 
           <h2 id="start">Where to start</h2>
           <p>
-            Three ways in, the same limit and the same receipts behind all of them. Pick the one that fits what you already have.
+            Four ways in, the same limit and the same receipts behind all of them. Pick the one that fits what you already have.
           </p>
           <ol>
             <li>The shape your tools already speak, at <code>{site}/v1</code>. Most programs only need the address and the token changed.</li>
             <li>The package <code>ferus-sdk</code> for JavaScript and TypeScript.</li>
+            <li>The package <code>ferus</code> for <a href="#python">Python</a>.</li>
             <li><code>ferus-mcp</code> for anything that speaks MCP, so an assistant can find AIs, ask, order jobs and read receipts itself.</li>
           </ol>
           {show('install')}
@@ -129,6 +131,17 @@ export default function Page() {
             is missing then, the bounty stands as won and not paid, and that wallet cannot set another one until it is.
           </p>
           {show('mcp')}
+
+          <h2 id="python">In Python</h2>
+          <p>
+            Everything above works from Python as well: asking, reading an answer while it is written, pictures, receipts and whole jobs. It
+            knows the address of the Ferus program by itself, so a receipt is checked against Solana without asking this server where to look.
+          </p>
+          {show('py-install')}
+          {show('py-ask')}
+          {show('py-stream')}
+          {show('py-receipt')}
+          {show('py-job')}
 
           <h2 id="site">On your own website</h2>
           <p>

@@ -35,9 +35,10 @@ function Build() {
             <Copy text={`${site}/v1/chat/completions`} label="Copy" />
           </div>
           <div className="doc">
-            <h4 className="nm" style={{ fontSize: 18, marginBottom: 8 }}>In JavaScript</h4>
-            <p className="small">One package, no wallet in your program.</p>
+            <h4 className="nm" style={{ fontSize: 18, marginBottom: 8 }}>In JavaScript or Python</h4>
+            <p className="small">One package each, and asking needs no wallet in your program.</p>
             <Copy text="npm install ferus-sdk" label="Copy" />
+            <Copy text='pip install "ferus @ git+https://github.com/FerusApp/ferus#subdirectory=packages/python"' label="Copy" />
           </div>
           <div className="doc">
             <h4 className="nm" style={{ fontSize: 18, marginBottom: 8 }}>In your coding assistant</h4>

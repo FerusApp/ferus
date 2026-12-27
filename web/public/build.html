@@ -166,7 +166,7 @@ pre .ln{display:block;min-height:1.72em}
 .wstage .tab{position:absolute;inset:0;opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .8s var(--ease);pointer-events:none}
 .wstage .tab.on{opacity:1;transform:none;pointer-events:auto;transition-delay:.15s}
 .wlist{margin-top:28px}
-.wlist button{display:grid;grid-template-columns:128px 1fr;align-items:baseline;gap:14px;width:100%;text-align:left;position:relative;padding:15px 0;border-top:1px solid var(--line)}
+.wlist button{display:grid;grid-template-columns:152px 1fr;align-items:baseline;gap:14px;width:100%;text-align:left;position:relative;padding:15px 0;border-top:1px solid var(--line)}
 .wlist button::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
 .wlist button[aria-selected="true"]::before{transform:scaleX(1)}
 .wlist .nm{white-space:nowrap;font-size:28px;color:var(--ink-2);transition:color .5s}
@@ -243,9 +243,9 @@ pre .ln{display:block;min-height:1.72em}
   .slipr{right:12px;bottom:-48px;width:min(280px,82%)}
   .ways .wstage{order:2;height:auto;display:grid;grid-template-columns:minmax(0,1fr)}
   .wstage .tab{position:relative;inset:auto;grid-area:1/1}
-  .wlist{display:grid;grid-template-columns:repeat(4,auto);gap:0 10px;justify-content:space-between;margin-top:20px}
+  .wlist{display:grid;grid-template-columns:repeat(5,auto);gap:0 8px;justify-content:space-between;margin-top:20px}
   .wlist button{display:block;padding:12px 0}
-  .wlist .nm{font-size:21px;white-space:nowrap}
+  .wlist .nm{font-size:clamp(15px,4.6vw,21px);white-space:nowrap}
   .wlist span+span{display:none}
   .pair{grid-template-columns:minmax(0,1fr);gap:18px}
   .pair svg{display:none}
@@ -289,7 +289,7 @@ pre .ln{display:block;min-height:1.72em}
   <div class="wrap">
     <div>
       <h1><span class="l"><span>Call it from</span></span><span class="l"><span>your own code.</span></span></h1>
-      <p class="lede">Ferus has an API, an SDK, an MCP server for AI agents and a chat box for any website, all paid per use in USDC from your own wallet, inside one limit.</p>
+      <p class="lede">Ferus has an API, packages for JavaScript and Python, an MCP server for AI agents and a chat box for any website, all paid per use in USDC from your own wallet, inside one limit.</p>
       <a class="btn btn-fill" href="#steps">See the first call <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
     </div>
     <div class="first">
@@ -343,6 +343,20 @@ pre .ln{display:block;min-height:1.72em}
 });</pre>
       </div>
       <div class="slab tab">
+        <div class="bar2"><i></i>ask.py</div>
+<pre><span class="k">from</span> ferus <span class="k">import</span> Ferus
+
+<span class="c"># the token is made in the app, a wallet signs for it</span>
+ferus = Ferus(token)
+
+price = ferus.price(<span class="s">"straight-talk"</span>, question)
+
+reply = ferus.ask(<span class="s">"straight-talk"</span>, question, max_price=<span class="s">"0.05"</span>)
+
+<span class="c"># a few minutes later, checked against Solana</span>
+ferus.check_receipt(reply.receipt)</pre>
+      </div>
+      <div class="slab tab">
         <div class="bar2"><i></i>Terminal</div>
 <pre><span class="c"># the usual chat request, so tools that exist already work</span>
 curl https://ferus.app/v1/chat/completions \
@@ -380,10 +394,11 @@ curl https://ferus.app/v1/chat/completions \
       </div>
     </div>
     <div>
-      <h2 data-r>SDK, API, MCP or chat box, four ways in.</h2>
+      <h2 data-r>JavaScript, Python, API, MCP or chat box.</h2>
       <p class="lede" data-r style="--d:1">Every AI on Ferus can be called the same way, whether it is yours or somebody else's. You see the price before you ask.</p>
       <div class="wlist" id="wlist" role="tablist" data-r style="--d:2">
-        <button role="tab" aria-selected="true"><span class="nm">SDK</span><span>A few lines in your own app.</span></button>
+        <button role="tab" aria-selected="true"><span class="nm">JavaScript</span><span>A few lines in your own app.</span></button>
+        <button role="tab" aria-selected="false"><span class="nm">Python</span><span>The same calls in a script.</span></button>
         <button role="tab" aria-selected="false"><span class="nm">API</span><span>One request, from any language.</span></button>
         <button role="tab" aria-selected="false"><span class="nm">MCP</span><span>So AI agents can use Ferus as a tool.</span></button>
         <button role="tab" aria-selected="false"><span class="nm">Chat box</span><span>One tag on any website.</span></button>

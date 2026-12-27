@@ -7,8 +7,8 @@ export interface Sample {
   id: string;
   title: string;
   says: string;
-  /** js runs in node, html is put on a page, shell is a command. */
-  kind: 'js' | 'html' | 'shell';
+  /** js runs in node, python in Python, html is put on a page, shell is a command. */
+  kind: 'js' | 'python' | 'html' | 'shell';
   code: string;
   /** Needs a wallet with money and a Solana node, so the test funds one first. */
   wallet?: boolean;
@@ -149,6 +149,90 @@ const end = await ferus.waitForJob(address);
 console.log(end.state, end.result?.results.map((c) => \`\${c.pass ? 'pass' : 'no'} \${c.say}\`));
 // 'waiting' means it passed and the wallet had too little left. Put USDC back, then: await ferus.payJob(address, { wallet, rpc })
 if (end.state === 'passed') console.log(new TextDecoder().decode(await ferus.jobFile(address, 'words.csv')));`,
+  },
+  {
+    id: 'py-install',
+    title: 'The package for Python',
+    says: 'Python 3.9 or newer. It is installed straight from the repository.',
+    kind: 'shell',
+    code: 'pip install "ferus @ git+https://github.com/FerusApp/ferus#subdirectory=packages/python"',
+  },
+  {
+    id: 'py-ask',
+    title: 'Ask from Python',
+    says: 'The price first, then the question with a limit of its own. Above max_price nothing is asked and nothing is paid.',
+    kind: 'python',
+    code: `import os
+from ferus import Ferus
+
+ferus = Ferus(token=os.environ["FERUS_TOKEN"], url="https://ferus.app")
+
+question = "Name three ways to cool a small server room."
+print("at most", ferus.price("glm-5.3-flash-uncensored", question), "USDC")
+
+answer = ferus.ask("glm-5.3-flash-uncensored", question, max_price="0.05")
+print(answer.text)
+print("paid", answer.paid, "USDC, receipt", answer.receipt)`,
+  },
+  {
+    id: 'py-stream',
+    title: 'Word by word in Python',
+    says: 'A loop over the pieces. What it cost is there when the loop is over.',
+    kind: 'python',
+    code: `import os
+from ferus import Ferus
+
+ferus = Ferus(token=os.environ["FERUS_TOKEN"], url="https://ferus.app")
+
+stream = ferus.stream("glm-5.3-flash-uncensored", "Write one sentence about rain.")
+for piece in stream:
+    print(piece, end="", flush=True)
+print("\\npaid", stream.answer.paid, "USDC")`,
+  },
+  {
+    id: 'py-receipt',
+    title: 'Check a receipt from Python',
+    says: 'Reads the root from Solana and works the receipt out on your own machine. False until its batch has gone out.',
+    kind: 'python',
+    code: `import os
+from ferus import Ferus
+
+ferus = Ferus(token=os.environ["FERUS_TOKEN"], url="https://ferus.app")
+
+last = ferus.receipts()[0]
+print(last["id"], "paid", last["paid"], "USDC to", last["host"])
+print("on Solana:", ferus.check_receipt(last["id"]))`,
+  },
+  {
+    id: 'py-job',
+    title: 'A whole job from Python',
+    says: 'The transaction is compared with what you asked for, and the wallet file signs on your machine.',
+    kind: 'python',
+    wallet: true,
+    code: `import os
+from ferus import Ferus, Wallet
+
+ferus = Ferus(token=os.environ["FERUS_TOKEN"], url="https://ferus.app")
+# The same file the Solana tools write, 64 numbers. It stays on your machine and signs there.
+wallet = Wallet.from_file(os.environ["FERUS_WALLET"])
+
+job = {
+    "title": "Three dialects",
+    "task": "Write three German dialect words with their meaning into words.csv, columns word and meaning.",
+    "checks": [
+        {"kind": "columns", "names": ["word", "meaning"], "file": "words.csv"},
+        {"kind": "count", "what": "rows", "least": 3, "most": 3, "file": "words.csv"},
+        {"kind": "filled", "column": "meaning", "file": "words.csv"},
+    ],
+    "model": "glm-5.3-flash-uncensored",
+}
+
+price = ferus.job_price(job)["price"]
+placed = ferus.job(job, wallet=wallet, max_price=price, hours=3)
+end = ferus.wait_for_job(placed.address, print)
+print(end["state"], [c["say"] for c in end["result"]["results"]] if end["result"] else "")
+if end["state"] == "passed":
+    print(ferus.job_file(placed.address, "words.csv").decode())`,
   },
   {
     id: 'mcp',

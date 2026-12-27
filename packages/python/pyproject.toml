@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ferus"
+version = "0.1.0"
+description = "Ask any AI on Ferus from Python. Pay per use in USDC on Solana."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = ["cryptography>=42"]
+keywords = ["ai", "solana", "usdc", "uncensored", "open models"]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://ferus.app"
+Source = "https://github.com/FerusApp/ferus/tree/main/packages/python"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ferus = ["py.typed"]
