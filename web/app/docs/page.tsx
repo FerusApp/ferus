@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { PageTop } from '../../src/chrome.tsx';
 import { info, type Info } from '../../src/api.ts';
+import { LINKS } from '../../src/links.ts';
 import { SAMPLES, type Sample } from '../../src/samples.ts';
 
 const PARTS = [
@@ -17,6 +18,7 @@ const PARTS = [
   ['errors', 'When something goes wrong'],
   ['solana', 'The program on Solana'],
   ['limits', 'What Ferus will not do'],
+  ['straight', 'The 200 question test'],
 ] as const;
 
 export default function Page() {
@@ -190,6 +192,17 @@ export default function Page() {
             A refusal costs nothing. You get code <span className="mono">stopped</span> and a short reason, and nothing is asked of any
             host. The <Link href="/terms">terms</Link>, the <Link href="/privacy">privacy page</Link> and the page about{' '}
             <Link href="/risk">risk</Link> say the rest.
+          </p>
+
+          <h2 id="straight">The 200 question test</h2>
+          <p>
+            On 26 December 2026 nine open models, uncensored and normal ones, got the same 200 plain questions. Two other AI models
+            read every answer and voted on whether it was straight. <a className="linkish" href="/test">All 200 questions</a> are public with
+            every answer and both votes, each at an address of its own such as <a className="linkish" href="/test/57">/test/57</a>.
+          </p>
+          <p>
+            The same as one plain file, with the script that asked, is in{' '}
+            <a className="linkish" href={`${LINKS.github}/tree/main/straight-test`}>the folder straight-test</a> of the repository.
           </p>
           </article>
         </div>

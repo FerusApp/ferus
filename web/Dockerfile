@@ -16,6 +16,7 @@ COPY web/package.json web/
 RUN npm ci --no-audit --no-fund --workspace=ferus-web --workspace=ferus-sdk --workspace=ferus-mcp --workspace=ferus-chatbox --include-workspace-root
 COPY packages ./packages
 COPY web ./web
+COPY straight-test ./straight-test
 RUN npm run build
 
 FROM node:24-bookworm-slim
@@ -25,6 +26,7 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages ./packages
 COPY --from=build /app/web ./web
+COPY --from=build /app/straight-test ./straight-test
 USER node
 WORKDIR /app/web
 EXPOSE 3400

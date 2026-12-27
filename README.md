@@ -148,7 +148,7 @@ The program is 35 instructions in Rust without a framework, about 107 KB, with o
 | strangers' code, files and addresses find nothing inside to hold on to | [`tools.test.ts`](engine/test/tools.test.ts) |
 | no simulated use costs more than was shown | [`pricing.test.ts`](engine/test/pricing.test.ts) |
 
-233 tests in all. Every code sample of the documentation is run by [`samples.test.ts`](tests/samples.test.ts), with the text the page shows.
+245 tests in all. Every code sample of the documentation is run by [`samples.test.ts`](tests/samples.test.ts), with the text the page shows.
 
 ## Who can do what
 
@@ -165,6 +165,8 @@ The last row is the one power the rules cannot limit, and it is written down for
 ### Uncensored, with three exceptions
 
 Ferus answers what is legal and answers it straight, without warnings attached. It never does anything sexual with children, sexual content of real people, or help to build weapons. The check covers questions, answers, pictures, jobs, the API and the chat box, and when it cannot be reached nothing is answered. [What Ferus never does](docs/specs/never.md) and [who sees your words](docs/specs/who-sees-what.md) are short and plain.
+
+How straight open models answer is measured in the open too: nine of them, [the same 200 questions](https://ferus.app/test), every answer and both votes on it. The data and the script are in [`straight-test`](straight-test).
 
 ## Run all of it on one machine
 
@@ -194,6 +196,7 @@ engine/src/tools    calculator, search, a sandbox for strangers' code
 web/                the website and the app
 updates/            the updates page, shows a post when its time has come and sends it to the channel
 packages/           ferus-sdk, ferus-mcp, ferus-chatbox
+straight-test/      the 200 question test: questions, answers, votes and the script
 docs/specs          payment, family tree, cheating, who sees what, never
 ```
 

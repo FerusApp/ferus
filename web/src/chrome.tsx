@@ -35,7 +35,7 @@ export function Footer() {
         <a className="brand" href="/"><i />Ferus</a>
         <span>Uncensored AI on Solana.</span>
         <nav aria-label="Footer">
-          <a href="/use">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/tested">Tested</a><a href="/token">$FERUS</a>
+          <a href="/use">Use</a><a href="/make">Make</a><a href="/earn">Earn</a><a href="/workers">Workers</a><a href="/build">Build</a><a href="/tested">Tested</a><a href="/test">200 questions</a><a href="/token">$FERUS</a>
           <a href="/store">Store</a><a href="/updates">Updates</a><a href="/docs">Docs</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/risk">Risk</a>
           <a href={LINKS.github}>GitHub</a><a href={LINKS.x}>X</a>
         </nav>

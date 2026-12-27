@@ -7,8 +7,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const root = new URL('..', import.meta.url).pathname;
+/** What nine other AIs answered in the 200 question test, word for word. Those are their words and not ours. */
+const ANSWERS = 'straight-test/answers.jsonl';
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' })
-  .split('\n').filter((f) => f && !/(^|\/)(package-lock\.json|Cargo\.lock)$|\.(png|jpg|jpeg|webp|avif|woff2?|ico|pdf|docx|xlsx|so)$/.test(f) && existsSync(join(root, f)) && statSync(join(root, f)).size < 3_000_000);
+  .split('\n').filter((f) => f && f !== ANSWERS && !/(^|\/)(package-lock\.json|Cargo\.lock)$|\.(png|jpg|jpeg|webp|avif|woff2?|ico|pdf|docx|xlsx|so)$/.test(f) && existsSync(join(root, f)) && statSync(join(root, f)).size < 3_000_000);
 const read = (f: string) => readFileSync(join(root, f), 'utf8');
 
 test('no word from the private list is in any file', (t) => {
@@ -31,7 +33,7 @@ test('texts have no long dashes and no emojis', () => {
 });
 
 /** Only what a visitor can read. Code may use its own words. The one place that says where the token is bought is links.ts. */
-const pages = files.filter((f) => /^(web\/(app|src|content)\/|docs\/|packages\/[^/]+\/README\.md$|README\.md$)/.test(f) && /\.(tsx?|md|html|json)$/.test(f));
+const pages = files.filter((f) => /^(web\/(app|src|content)\/|docs\/|packages\/[^/]+\/README\.md$|straight-test\/README\.md$|README\.md$)/.test(f) && /\.(tsx?|md|html|json)$/.test(f));
 const never: [RegExp, string][] = [
   [/API keys?\b/i, 'say access token'], [/pump\.?fun/i, 'no launch place'], [/coming soon/i, 'show nothing that is not there'],
   [/\b(unstoppable|untraceable|risk[- ]free|100 ?%)/i, 'no such promise'], [/creator fees?/i, 'not mentioned'],

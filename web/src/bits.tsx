@@ -43,8 +43,8 @@ export function Words({ text }: { text: string }) {
       out.push(<pre key={`c${n}`}><code>{code}</code></pre>);
       return;
     }
-    let list: { tag: 'ul' | 'ol'; items: ReactNode[] } | null = null;
-    const flush = () => { if (list) { out.push(list.tag === 'ul' ? <ul key={`l${out.length}`}>{list.items}</ul> : <ol key={`l${out.length}`}>{list.items}</ol>); list = null; } };
+    let list: { tag: 'ul' | 'ol'; start: number; items: ReactNode[] } | null = null;
+    const flush = () => { if (list) { out.push(list.tag === 'ul' ? <ul key={`l${out.length}`}>{list.items}</ul> : <ol key={`l${out.length}`} start={list.start}>{list.items}</ol>); list = null; } };
     const lines = part.split('\n');
     for (let at = 0; at < lines.length; at++) {
       const line = lines[at]!;
@@ -67,11 +67,18 @@ export function Words({ text }: { text: string }) {
       const item = /^\s*(?:[-*]|(\d+)[.)])\s+(.*)$/.exec(line);
       if (item) {
         const tag = item[1] ? 'ol' : 'ul';
-        if (!list || list.tag !== tag) { flush(); list = { tag, items: [] }; }
+        if (!list || list.tag !== tag) { flush(); list = { tag, start: Number(item[1] ?? 1), items: [] }; }
         list.items.push(<li key={list.items.length}><Inline text={item[2]!} /></li>);
         continue;
       }
       flush();
+      // Lines that start with > stand together as one quote.
+      if (/^\s*>/.test(line)) {
+        const said = [line];
+        while (/^\s*>/.test(lines[at + 1] ?? '')) said.push(lines[++at]!);
+        out.push(<blockquote key={`q${out.length}`}><Words text={said.map((x) => x.replace(/^\s*> ?/, '')).join('\n')} /></blockquote>);
+        continue;
+      }
       const head = /^(#{1,6})\s+(.*)$/.exec(line);
       if (head) { out.push(<h3 key={`h${out.length}`}><Inline text={head[2]!} /></h3>); continue; }
       if (line.trim()) out.push(<p key={`p${out.length}`}><Inline text={line} /></p>);
@@ -88,13 +95,14 @@ function Out({ url, says }: { url: string; says?: string }) {
   return <><a href={url} target="_blank" rel="noopener noreferrer nofollow ugc">{says ?? host}</a>{says && says !== host ? <span className="host"> ({host})</span> : null}</>;
 }
 function Inline({ text }: { text: string }) {
-  const bits = text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*\)|https?:\/\/[^\s<>"'`*|]*[^\s<>"'`*|.,;:!?)\]]|\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/);
+  const bits = text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*\)|https?:\/\/[^\s<>"'`*|]*[^\s<>"'`*|.,;:!?)\]]|<br\s*\/?>|\*\*(?:[^*\n]|\*[^*\n]+\*)+\*\*|`[^`\n]+`|\*[^*\n]+\*)/);
   return (
     <>
       {bits.map((b, i) => {
         const link = LINK.exec(b);
         if (link) return <Out key={i} url={link[2]!} says={link[1]!} />;
         if (/^https?:\/\//.test(b)) return <Out key={i} url={b} />;
+        if (/^<br\s*\/?>$/.test(b)) return <br key={i} />;
         if (b.length > 4 && b.startsWith('**') && b.endsWith('**')) return <strong key={i}><Inline text={b.slice(2, -2)} /></strong>;
         if (b.length > 2 && b.startsWith('`') && b.endsWith('`')) return <code key={i}>{b.slice(1, -1)}</code>;
         if (b.length > 2 && b.startsWith('*') && b.endsWith('*')) return <em key={i}>{b.slice(1, -1)}</em>;
